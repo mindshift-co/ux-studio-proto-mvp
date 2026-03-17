@@ -10,6 +10,8 @@ import MessageBox from "sap/m/MessageBox";
 import MessageToast from "sap/m/MessageToast";
 import Button from "sap/m/Button";
 import ColumnListItem from "sap/m/ColumnListItem";
+import Dialog from "sap/m/Dialog";
+import Fragment from "sap/ui/core/Fragment";
 import formatter from "../model/formatter";
 
 interface EngagementFlow {
@@ -21,6 +23,8 @@ interface EngagementFlow {
  * @namespace com.sap.orchestrationstudio.controller
  */
 export default class Messages extends BaseController {
+	private emailPreviewDialog: Dialog;
+
 	public onInit(): void {
 		this.getRouter().getRoute("messages").attachPatternMatched(this.onRouteMatched, this);
 	}
@@ -28,7 +32,7 @@ export default class Messages extends BaseController {
 	private onRouteMatched(): void {
 		const oTable = this.byId("messagesTable") as Table;
 		oTable.removeSelections(true);
-		this.setButtonsEnabled(false);
+		this.resetButtons();
 	}
 
 	public onFilter(): void {
@@ -64,13 +68,29 @@ export default class Messages extends BaseController {
 	}
 
 	public onSelectionChange(oEvent: Table$SelectionChangeEvent): void {
-		const bSelected = !!oEvent.getParameter("listItem")?.getSelected();
-		this.setButtonsEnabled(bSelected);
+		const oItem = oEvent.getParameter("listItem") as ColumnListItem;
+		const bSelected = !!oItem?.getSelected();
+
+		if (!bSelected) {
+			this.resetButtons();
+			return;
+		}
+
+		const oContext = oItem.getBindingContext("data");
+		const sEligibility = oContext.getProperty("flowEligibility") as string;
+		const bEligible = sEligibility === "Eligible";
+
+		(this.byId("btnPreviewEmail") as Button).setEnabled(true);
+		(this.byId("btnMarkEligible") as Button).setEnabled(!bEligible);
+		(this.byId("btnMarkNotEligible") as Button).setEnabled(bEligible);
+		(this.byId("btnCreateEF") as Button).setEnabled(bEligible);
 	}
 
-	private setButtonsEnabled(bEnabled: boolean): void {
-		(this.byId("btnMarkEligible") as Button).setEnabled(bEnabled);
-		(this.byId("btnCreateEF") as Button).setEnabled(bEnabled);
+	private resetButtons(): void {
+		(this.byId("btnPreviewEmail") as Button).setEnabled(false);
+		(this.byId("btnMarkEligible") as Button).setEnabled(false);
+		(this.byId("btnMarkNotEligible") as Button).setEnabled(false);
+		(this.byId("btnCreateEF") as Button).setEnabled(false);
 	}
 
 	public onMarkEligible(): void {
@@ -80,12 +100,6 @@ export default class Messages extends BaseController {
 
 		const oContext = oItem.getBindingContext("data");
 		const sName = oContext.getProperty("messageName") as string;
-		const sCurrentEligibility = oContext.getProperty("flowEligibility") as string;
-
-		if (sCurrentEligibility === "Eligible") {
-			MessageToast.show(`"${sName}" is already eligible.`);
-			return;
-		}
 
 		MessageBox.confirm(
 			`Are you sure you want to mark "${sName}" as eligible for engagement flows?`,
@@ -97,10 +111,81 @@ export default class Messages extends BaseController {
 						const sPath = oContext.getPath();
 						oModel.setProperty(sPath + "/flowEligibility", "Eligible");
 						MessageToast.show(`"${sName}" marked as eligible.`);
+						// Update button states for new eligibility
+						(this.byId("btnMarkEligible") as Button).setEnabled(false);
+						(this.byId("btnMarkNotEligible") as Button).setEnabled(true);
+						(this.byId("btnCreateEF") as Button).setEnabled(true);
 					}
 				}
 			}
 		);
+	}
+
+	public onMarkNotEligible(): void {
+		const oTable = this.byId("messagesTable") as Table;
+		const oItem = oTable.getSelectedItem() as ColumnListItem;
+		if (!oItem) return;
+
+		const oContext = oItem.getBindingContext("data");
+		const sName = oContext.getProperty("messageName") as string;
+
+		MessageBox.confirm(
+			`Are you sure you want to mark "${sName}" as not eligible? It will no longer be available for new engagement flows.`,
+			{
+				title: "Mark As Not Eligible",
+				onClose: (sAction: string) => {
+					if (sAction === MessageBox.Action.OK) {
+						const oModel = this.getView().getModel("data") as JSONModel;
+						const sPath = oContext.getPath();
+						oModel.setProperty(sPath + "/flowEligibility", "Not Eligible");
+						MessageToast.show(`"${sName}" marked as not eligible.`);
+						// Update button states for new eligibility
+						(this.byId("btnMarkEligible") as Button).setEnabled(true);
+						(this.byId("btnMarkNotEligible") as Button).setEnabled(false);
+						(this.byId("btnCreateEF") as Button).setEnabled(false);
+					}
+				}
+			}
+		);
+	}
+
+	public async onPreviewEmail(): Promise<void> {
+		const oTable = this.byId("messagesTable") as Table;
+		const oItem = oTable.getSelectedItem() as ColumnListItem;
+		if (!oItem) return;
+
+		const oContext = oItem.getBindingContext("data");
+		const sMessageId = oContext.getProperty("messageId") as string;
+
+		const oDataModel = this.getView().getModel("data") as JSONModel;
+		const oTemplates = oDataModel.getProperty("/emailTemplates") as Record<string, string>;
+		const sHtml = oTemplates?.[sMessageId];
+
+		if (!sHtml) {
+			MessageToast.show("No email template available for this message.");
+			return;
+		}
+
+		const sProcessedHtml = formatter.processEmailTokens(sHtml);
+
+		if (!this.emailPreviewDialog) {
+			this.emailPreviewDialog = await Fragment.load({
+				id: this.getView().getId(),
+				name: "com.sap.orchestrationstudio.fragment.EmailPreviewDialog",
+				controller: this
+			}) as Dialog;
+			this.getView().addDependent(this.emailPreviewDialog);
+		}
+
+		const oPreviewModel = new JSONModel({ emailContent: sProcessedHtml });
+		this.emailPreviewDialog.setModel(oPreviewModel, "preview");
+		this.emailPreviewDialog.open();
+	}
+
+	public onClosePreview(): void {
+		if (this.emailPreviewDialog) {
+			this.emailPreviewDialog.close();
+		}
 	}
 
 	public onCreateEF(): void {
@@ -110,13 +195,6 @@ export default class Messages extends BaseController {
 
 		const oContext = oItem.getBindingContext("data");
 		const sMessageId = oContext.getProperty("messageId") as string;
-		const sEligibility = oContext.getProperty("flowEligibility") as string;
-
-		if (sEligibility !== "Eligible") {
-			MessageBox.warning("This message must be marked as eligible before it can be used in an engagement flow.");
-			return;
-		}
-
 		this.getRouter().navTo("engagementFlowCreateFromMessage", { messageId: sMessageId });
 	}
 }

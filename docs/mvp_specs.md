@@ -4,21 +4,23 @@
 
 ## Message
 
-- A message is an email campaign created in SAP Engagement Cloud (previously SAP Emarsys)  
-- Messages may contain personalization tokens.  
-  - If message content includes tokens, display them as ui5-tag: [https://www.sap.com/design-system/fiori-design-web/v1-136/ui-elements/tag-web-component/](https://www.sap.com/design-system/fiori-design-web/v1-136/ui-elements/tag-web-component/)   
-  - Personalization Token: Placeholders for contact data fields. When a contact receives an email, they will see information specific to them at the token's location.  
-- Messages can be shown as an HTML render preview of their content  
-- Message meta information:  
-  - Language  
-  - Subject Line  
-  - From (name)  
-  - From (email address)  
-  - Preheader  
-  - Created By  
-  - Created On  
-- Messages can be marked as eligible to be used in Engagement Flows  
-  - Once marked, the user can select a message from the Engagement Flow creating flow
+- A message is an email campaign created in SAP Engagement Cloud (previously SAP Emarsys)
+- Messages may contain personalization tokens.
+  - Personalization tokens are displayed as `sap.m.Token` controls (note: `sap.webc.main.Tag` is not available in SAPUI5 1.145)
+  - Personalization Token: Placeholders for contact data fields. When a contact receives an email, they will see information specific to them at the token’s location.
+- Messages can be shown as an HTML render preview of their content
+  - Preview is available both on the Messages list page and the Engagement Flow object page
+- Message meta information:
+  - Language
+  - Subject Line
+  - From (name)
+  - From (email address)
+  - Preheader
+  - Created By
+  - Created On
+- Messages can be marked as eligible or not eligible to be used in Engagement Flows
+  - Once marked eligible, the user can select a message from the Engagement Flow creation flow
+  - Eligible messages can be marked back as not eligible
 
 ## Engagement Flow
 
@@ -26,86 +28,95 @@
 
 # Patterns
 
-- Use shellbar: [https://www.sap.com/design-system/fiori-design-web/v1-136/ui-elements/shell-bar/](https://www.sap.com/design-system/fiori-design-web/v1-136/ui-elements/shell-bar/)   
-  - Use the provided SAP logo in /branding/sap\_logo.svg  
-  - Use “Orchestration Studio” as Product identifier  
-  - Do not include:  
-    - Search bar  
-  - Include:  
-    - Joule: Launches SAP’s AI assistant, Joule.  
-    - Notifications  
-    - Help  
-    - Profile  
-- Navigation must use ui5-side-navigation: [https://www.sap.com/design-system/fiori-design-web/v1-136/ui-elements/side-navigation/](https://www.sap.com/design-system/fiori-design-web/v1-136/ui-elements/side-navigation/)  
-- Tables must have filter bars. Utilize [sap.ui](http://sap.ui).comp.filterbar.FilterBar: [https://www.sap.com/design-system/fiori-design-web/v1-136/ui-elements/filter-bar/](https://www.sap.com/design-system/fiori-design-web/v1-136/ui-elements/filter-bar/)   
--   
-- 
+- Use shellbar: [https://www.sap.com/design-system/fiori-design-web/v1-136/ui-elements/shell-bar/](https://www.sap.com/design-system/fiori-design-web/v1-136/ui-elements/shell-bar/)
+  - Use the provided SAP logo in /branding/sap\_logo.svg
+  - Use “Orchestration Studio” as Product identifier
+  - Browser tab title: “SAP Orchestration Studio”
+  - SAP logo used as favicon
+  - Do not include:
+    - Search bar
+  - Include:
+    - Joule: Launches SAP’s AI assistant, Joule.
+    - Notifications
+    - Help
+    - Profile
+- Navigation must use ui5-side-navigation: [https://www.sap.com/design-system/fiori-design-web/v1-136/ui-elements/side-navigation/](https://www.sap.com/design-system/fiori-design-web/v1-136/ui-elements/side-navigation/)
+- Tables must have filter bars. Using `sap.f.DynamicPage` with filter controls in the header (not `sap.ui.comp.FilterBar` — that requires OData metadata not available in this JSON-only prototype)
+- Contradictory actions must be disabled based on the current state of the selected item:
+  - Eligible messages: “Mark As Eligible” disabled, “Mark As Not Eligible” and “Create Engagement Flow” enabled
+  - Not Eligible messages: “Mark As Not Eligible” disabled, “Mark As Eligible” enabled, “Create Engagement Flow” disabled
+  - Active flows: “Activate” disabled, “Deactivate” enabled
+  - Inactive flows: “Deactivate” disabled, “Activate” enabled
 
 # Navigation
 
-- Dashboard  
-- Engagement Flows  
-- Library  
+- Dashboard
+- Engagement Flows
+- Library
   - Messages
 
 # Dashboard
 
 - Active Engagement Flows
+- User can deactivate active flows directly from the dashboard
 
 # Engagement Flows
 
-- Engagement Flows in table  
-- Table must have a filter bar. Columns: Engagement Flow Name, Message Name, Line of Business, Created On, Created By, Status  
-  - Status values: Inactive, Active  
+- Engagement Flows in table
+- Table must have a filter bar. Columns: Engagement Flow Name, Message Name, Line of Business, Created On, Created By, Status
+  - Status values: Inactive, Active
   - Line of Business values: Sales Cloud, Services Cloud
 
 ## Engagement Flow Actions
 
-- Create  
-- Edit  
-- Remove  
+- Create
+- Edit
+- Remove
 - Activate / Deactivate
 
 ### Create Engagement Flow
 
-- Utilize simple object page and object create fow: [https://www.sap.com/design-system/fiori-design-web/foundations/best-practices/global-patterns/object-handling/manage-simple-objects](https://www.sap.com/design-system/fiori-design-web/foundations/best-practices/global-patterns/object-handling/manage-simple-objects)   
-- The user should be able to   
-  - Define Engagement Flow name  
-  - Select a Line of Business  
-    - Values: Sales Cloud, Services Cloud  
-  - Select a message  
-  - Once selected  
-    - Button to open the HTML render of the message  
+- Utilize simple object page and object create flow: [https://www.sap.com/design-system/fiori-design-web/foundations/best-practices/global-patterns/object-handling/manage-simple-objects](https://www.sap.com/design-system/fiori-design-web/foundations/best-practices/global-patterns/object-handling/manage-simple-objects)
+- The user should be able to
+  - Define Engagement Flow name
+  - Select a Line of Business
+    - Values: Sales Cloud, Services Cloud
+  - Select a message (only Eligible messages shown)
+  - Once selected
+    - Button to open the HTML render of the message
     - Display meta information
+    - Display personalization tokens
 
 ### Edit Engagement Flow
 
-- Utilize simple object page  
-- User can change:  
-  - Engagement Flow name  
-  - Change Line of Business  
+- Utilize simple object page
+- User can change:
+  - Engagement Flow name
+  - Change Line of Business
   - Change selected message
 
 ### Remove Engagement Flow
 
-- Remove Engagement Flow  
+- Remove Engagement Flow
 - The contained message should remain untouched
 
 ### Activate / Deactivate Engagement Flow
 
-- User can activate / deactivate a flow both from the table and the object page
+- User can activate / deactivate a flow from the table, the object page, and the dashboard
 
 
 # Library
 
 ## Messages
 
-* Messages in table  
-* Columns: Message Name, Created On, Created By, Status, Flow Eligibility  
-  * Status values: In Use, Not In Use  
+* Messages in table
+* Columns: Message Name, Created On, Created By, Status, Flow Eligibility
+  * Status values: In Use, Not In Use
   * Flow Eligibility values: Eligible, Not Eligible
 
 ### Message Actions
 
-- Marks As Eligible  
-- Create Engagement Flow from message
+- Preview Email — opens HTML render of the selected message in a dialog
+- Mark As Eligible — marks a not-eligible message as eligible for engagement flows
+- Mark As Not Eligible — marks an eligible message as not eligible for engagement flows
+- Create Engagement Flow from message — navigates to Engagement Flow creation with the message pre-selected (only available for Eligible messages)

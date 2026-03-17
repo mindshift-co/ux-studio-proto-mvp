@@ -60,11 +60,24 @@
 					<OverflowToolbar>
 						<ToolbarSpacer />
 						<Button
+							id="btnPreviewEmail"
+							text="{i18n>efPreviewEmail}"
+							icon="sap-icon://email"
+							enabled="false"
+							press=".onPreviewEmail" />
+						<ToolbarSeparator />
+						<Button
 							id="btnMarkEligible"
 							text="{i18n>msgMarkEligible}"
 							icon="sap-icon://accept"
 							enabled="false"
 							press=".onMarkEligible" />
+						<Button
+							id="btnMarkNotEligible"
+							text="{i18n>msgMarkNotEligible}"
+							icon="sap-icon://decline"
+							enabled="false"
+							press=".onMarkNotEligible" />
 						<Button
 							id="btnCreateEF"
 							text="{i18n>msgCreateEF}"

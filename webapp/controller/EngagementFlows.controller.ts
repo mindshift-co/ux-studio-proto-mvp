@@ -60,8 +60,22 @@ export default class EngagementFlows extends BaseController {
 	}
 
 	public onSelectionChange(oEvent: Table$SelectionChangeEvent): void {
-		const bSelected = !!oEvent.getParameter("listItem")?.getSelected();
-		this.setButtonsEnabled(bSelected);
+		const oItem = oEvent.getParameter("listItem") as ColumnListItem;
+		const bSelected = !!oItem?.getSelected();
+
+		if (!bSelected) {
+			this.setButtonsEnabled(false);
+			return;
+		}
+
+		const oContext = oItem.getBindingContext("data");
+		const sStatus = oContext.getProperty("status") as string;
+		const bActive = sStatus === "Active";
+
+		(this.byId("btnEdit") as Button).setEnabled(true);
+		(this.byId("btnRemove") as Button).setEnabled(true);
+		(this.byId("btnActivate") as Button).setEnabled(!bActive);
+		(this.byId("btnDeactivate") as Button).setEnabled(bActive);
 	}
 
 	private setButtonsEnabled(bEnabled: boolean): void {
@@ -144,6 +158,9 @@ export default class EngagementFlows extends BaseController {
 						const oModel = this.getView().getModel("data") as JSONModel;
 						const sPath = oContext.getPath();
 						oModel.setProperty(sPath + "/status", sNewStatus);
+						const bActive = sNewStatus === "Active";
+						(this.byId("btnActivate") as Button).setEnabled(!bActive);
+						(this.byId("btnDeactivate") as Button).setEnabled(bActive);
 					}
 				}
 			}

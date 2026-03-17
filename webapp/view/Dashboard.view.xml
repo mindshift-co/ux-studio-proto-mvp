@@ -16,11 +16,19 @@
 						path: 'data>/engagementFlows',
 						sorter: { path: 'createdOn', descending: true }
 					}"
-					mode="None"
+					mode="SingleSelectLeft"
+					selectionChange=".onSelectionChange"
 					itemPress=".onFlowPress">
 					<headerToolbar>
 						<OverflowToolbar>
 							<Title text="{i18n>dashboardActiveFlows}" level="H3" />
+							<ToolbarSpacer />
+							<Button
+								id="btnDashDeactivate"
+								text="{i18n>efDeactivate}"
+								icon="sap-icon://decline"
+								enabled="false"
+								press=".onDeactivate" />
 						</OverflowToolbar>
 					</headerToolbar>
 					<columns>

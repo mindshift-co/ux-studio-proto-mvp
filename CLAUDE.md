@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Orchestration Studio** — an MVP web application to be used alongside SAP Engagement Cloud (formerly SAP Emarsys). It provides a control center for managing email campaigns (Messages) and Engagement Flows across SAP Lines of Business (Sales Cloud, Services Cloud for now).
+**SAP Orchestration Studio** — an MVP web application to be used alongside SAP Engagement Cloud (formerly SAP Emarsys). It provides a control center for managing email campaigns (Messages) and Engagement Flows across SAP Lines of Business (Sales Cloud, Services Cloud for now).
 
 This is an **interactive prototype** built for stakeholder presentation and Figma design handover. Code is production-quality TypeScript for eventual developer handover.
 
