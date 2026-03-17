@@ -6,48 +6,186 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Orchestration Studio** — an MVP web application to be used alongside SAP Engagement Cloud (formerly SAP Emarsys). It provides a control center for managing email campaigns (Messages) and Engagement Flows across SAP Lines of Business (Sales Cloud, Services Cloud for now).
 
-This repository is in the **pre-development/specification phase**. No source code, build tooling, or package manager has been initialized yet. All current content is requirements documentation and branding assets.
+This is an **interactive prototype** built for stakeholder presentation and Figma design handover. Code is production-quality TypeScript for eventual developer handover.
+
+## Tech Stack
+
+- **Framework:** SAPUI5 1.145.0 (not OpenUI5)
+- **Language:** TypeScript
+- **Design system:** SAP Fiori with Horizon theme
+- **Namespace:** `com.sap.orchestrationstudio`
+- **Build/dev tooling:** UI5 CLI (`@ui5/cli`), `ui5-tooling-transpile` for TS
+- **No backend** — all data is client-side JSON
+
+## Commands
+
+- `npm start` — starts dev server on port 8080, opens `index.html`
+- `npm run build` — production build to `dist/`
+- `npm run lint` — ESLint
+- `npm run ui5lint` — UI5 linter (checks for deprecated APIs, accessibility)
+- `npm run ts-typecheck` — TypeScript type checking
+
+**Important:** Always open `http://localhost:8080/index.html` (not just `/`). The UI5 dev server does not serve a default index.
 
 ## Repository Structure
 
-- `docs/product_definition.md` — comprehensive product definition (stakeholders, use cases, requirements, solution approaches)
-- `docs/mvp_specs.md` — MVP scope: entities, pages, navigation, and UI component specifications
-- `branding/sap_logo.svg` — SAP logo for the shell bar
+```
+studio-mvp/
+  docs/
+    product_definition.md          # comprehensive product definition
+    mvp_specs.md                   # MVP scope and UI specifications
+  branding/sap_logo.svg            # SAP logo source
+  package.json                     # npm project config
+  tsconfig.json                    # TypeScript config
+  ui5.yaml                         # UI5 tooling config
+  webapp/
+    Component.ts                   # app component — model init + router
+    index.html                     # bootstrap via ComponentSupport
+    manifest.json                  # routes, targets, models, lib deps
+    branding/sap_logo.svg          # copy for UI5 dev server
+    controller/
+      App.controller.ts            # shell bar + side nav + route sync
+      BaseController.ts            # shared controller utilities
+      Dashboard.controller.ts      # active flows table
+      EngagementFlows.controller.ts    # list with CRUD actions
+      EngagementFlowObject.controller.ts  # create/edit object page
+      Messages.controller.ts       # messages table + actions
+    css/
+      style.css                    # token styling, custom overrides
+    fragment/
+      EmailPreviewDialog.fragment.xml  # email HTML preview dialog
+    i18n/
+      i18n.properties              # all UI strings
+      i18n_en.properties           # English locale
+    model/
+      data/
+        messages.json              # 12 message records
+        engagementFlows.json       # 10 engagement flow records
+        emailTemplates.json        # HTML email templates keyed by messageId
+      formatter.ts                 # status computation, date formatting, token processing
+      models.ts                    # device model factory
+    view/
+      App.view.xml                 # root: ToolPage + ShellBar + SideNavigation
+      Dashboard.view.xml           # active flows table
+      EngagementFlows.view.xml     # DynamicPage + filter header + table
+      EngagementFlowObject.view.xml  # ObjectPageLayout with form
+      Messages.view.xml            # DynamicPage + filter header + table
+```
 
 ## Domain Model
 
 **Messages** — email campaigns from SAP Engagement Cloud. Have metadata (language, subject, from name/email, preheader, creator, date), may contain personalization tokens, can be rendered as HTML preview, and can be marked as flow-eligible.
 
-**Engagement Flows** — orchestrations that associate a Message with a Line of Business (Sales Cloud or Services Cloud). Support CRUD operations and activation/deactivation.
+**EngagementFlow** — orchestrations that associate a Message with a Line of Business (Sales Cloud or Services Cloud). Support CRUD operations and activation/deactivation.
 
-## Key UI Specifications
+### Data Shapes
 
-- **Design system:** SAP Fiori — use [UI5 Web Components](https://sap.github.io/ui5-webcomponents/)
-- **Shell bar:** `ui5-shell-bar` with SAP logo (`/branding/sap_logo.svg`), product name "Orchestration Studio", Joule AI launcher, notifications, help, profile. No search bar.
-- **Navigation:** `ui5-side-navigation` with pages: Dashboard, Engagement Flows, Library > Messages
-- **Personalization tokens:** display as `ui5-tag` components
-- **Filter bars:** all tables must have a `ui5-filter-bar`
-- **Object pages:** follow SAP Fiori "manage simple objects" pattern for Engagement Flow create/edit
+```typescript
+interface Message {
+  messageId: string;
+  messageName: string;
+  language: string;         // EN, DE, FR, ES
+  subjectLine: string;
+  fromName: string;
+  fromEmail: string;
+  preheader: string;
+  createdBy: string;
+  createdOn: string;        // YYYY-MM-DD
+  flowEligibility: "Eligible" | "Not Eligible";
+  personalizationTokens: string[];
+}
 
-## Pages
+interface EngagementFlow {
+  flowId: string;
+  flowName: string;
+  messageId: string;
+  messageName: string;      // denormalized from Message
+  lineOfBusiness: "Sales Cloud" | "Services Cloud";
+  createdOn: string;        // YYYY-MM-DD
+  createdBy: string;
+  status: "Active" | "Inactive";
+}
+```
 
-### Dashboard
-- Displays "Active Engagement Flows"
+**Message "In Use" status** is computed at runtime via formatter (not stored): `aFlows.some(f => f.messageId === sMessageId)`
 
-### Engagement Flows
-- **Table columns:** Engagement Flow Name, Message Name, Line of Business, Created On, Created By, Status
-  - Status values: Active, Inactive
-  - Line of Business values: Sales Cloud, Services Cloud
-- **Actions:** Create, Edit, Remove, Activate/Deactivate (from table and object page)
-- **Create/Edit:** simple object page — set name, select LoB, select message; once message selected show HTML preview button + meta info
-- **Remove:** deletes the flow but leaves the contained message untouched
+## Routing
 
-### Library > Messages
-- **Table columns:** Message Name, Created On, Created By, Status, Flow Eligibility
-  - Status values: In Use, Not In Use
-  - Flow Eligibility values: Eligible, Not Eligible
-- **Actions:** Mark As Eligible, Create Engagement Flow from message
+| Route Pattern | Name | Target |
+|---|---|---|
+| `""` | dashboard | Dashboard — active flows table |
+| `engagement-flows` | engagementFlows | Full EF list with CRUD |
+| `engagement-flows/create` | engagementFlowCreate | New EF (blank form) |
+| `engagement-flows/create/{messageId}` | engagementFlowCreateFromMessage | New EF with message pre-selected |
+| `engagement-flows/{flowId}/edit` | engagementFlowEdit | Edit existing EF |
+| `library/messages` | messages | Messages list table |
+
+Router target aggregation: `sap.m.App#appContent` inside `sap.tnt.ToolPage`
+
+## Models
+
+| Name | Type | Purpose |
+|---|---|---|
+| `data` | JSONModel | All app data: messages, engagementFlows, emailTemplates. Loaded via fetch in Component.ts |
+| `editModel` | JSONModel | Local to EF Object Page — form state for create/edit, avoids mutating `data` prematurely |
+| `viewModel` | JSONModel | Local to App controller — tracks selected nav key |
+| `i18n` | ResourceModel | UI strings from `i18n/i18n.properties` |
+| `device` | JSONModel | Device info from `sap.ui.Device` |
+
+## UI Architecture
+
+### Shell
+- `sap.tnt.ToolPage` with `sap.f.ShellBar` header and `sap.tnt.SideNavigation`
+- ShellBar shows SAP logo, "Orchestration Studio" title, Joule/Notifications/Profile (visible but non-functional)
+- Side nav items: Dashboard, Engagement Flows, Library > Messages
+- Route changes sync the selected nav key
+
+### List Pages (Engagement Flows, Messages)
+- `sap.f.DynamicPage` with filter controls in the header (not `sap.ui.comp.FilterBar` — that requires OData metadata)
+- `sap.m.Table` with `SingleSelectLeft` mode
+- Toolbar buttons enable/disable based on selection
+
+### Object Page (EF Create/Edit)
+- `sap.uxap.ObjectPageLayout` with two sections: General Info (form) and Message Details (read-only)
+- Message Select is filtered to Eligible messages only
+- Message Details section appears when a message is selected
+- Personalization tokens rendered as `sap.m.Token` controls
+- Email preview via `sap.m.Dialog` containing `sap.ui.core.HTML`
+
+### Email Preview
+- HTML templates stored in `emailTemplates.json` with `{{tokenName}}` placeholders
+- `formatter.processEmailTokens()` replaces placeholders with styled `<span>` elements (Fiori blue, rounded, inline)
+- Rendered in a resizable/draggable dialog via `sap.ui.core.HTML`
+
+## Dummy Data
+
+- **12 messages:** 8 Eligible, 4 Not Eligible; 7 In Use, 5 Not In Use; Languages: EN/DE/FR/ES
+- **10 flows:** 6 Active, 4 Inactive; 5 Sales Cloud, 5 Services Cloud
+- **12 HTML email templates** with realistic Nexora-branded content
+- Fictional company **"Nexora"** for all email branding (not SAP)
+- Personalization tokens: `firstName`, `companyName`, `planName`, `renewalDate`, `lastLoginDate`
+
+## Key Design Decisions
+
+1. **`sap.f.DynamicPage` for filter bars** — `sap.ui.comp.FilterBar` needs OData metadata; DynamicPage header gives the same Fiori visual pattern with JSON model
+2. **Computed "In Use" status** — derived from flows array via formatter, not stored redundantly
+3. **Single `data` JSONModel** — simplifies cross-entity lookups; edit form uses separate `editModel` to avoid premature mutation
+4. **Styled `<span>` for tokens in email preview** — more robust than web components inside `sap.ui.core.HTML`
+5. **`sap.m.Token` for token display on object page** — `sap.webc.main.Tag` is not available in SAPUI5 1.145
+6. **`OverflowToolbarButton` for ShellBar additionalContent** — `sap.m.Button` doesn't implement `sap.f.IShellBar`
+7. **`MessageBox.confirm()` for confirmations** — simpler than a reusable fragment; used for Remove, Activate, Deactivate, Mark As Eligible
+8. **No OData / no backend** — all state is in-memory JSONModel, mutations via array splice/push
+
+## SAPUI5 Gotchas (learned during development)
+
+- **Manifest v2:** `routing.config.async` property has been removed — do not include it
+- **`sap-icon://library`** does not exist — use `sap-icon://folder` or similar
+- **ShellBar `additionalContent`** only accepts controls implementing `sap.f.IShellBar` (e.g. `OverflowToolbarButton`)
+- **Select with bound items** cannot also have static `<core:Item>` children — use `forceSelection="false"` and handle empty state in code
+- **Expression bindings** must guard against null: `{= !!${editModel>/foo} && ${editModel>/foo}.length > 0 }`
+- **Always use proper imports** for Filter/FilterOperator — never use global `sap.ui.model.Filter`
+- **TypeScript event types:** use `Control$EventEvent` pattern (e.g. `SideNavigation$ItemSelectEvent`, `Table$SelectionChangeEvent`)
 
 ## Architecture Direction
 
-The product definition specifies an **Adapter Layer on SAP BTP** as the preferred solution approach — a centralized control center that abstracts SAP Engagement Cloud APIs and provides a unified interface for LOB product integrations.
+The product definition specifies an **Adapter Layer on SAP BTP** as the preferred solution approach — a centralized control center that abstracts SAP Engagement Cloud APIs and provides a unified interface for LOB product integrations. This MVP prototype demonstrates the UX for that vision.
