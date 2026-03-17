@@ -46,7 +46,7 @@ studio-mvp/
     controller/
       App.controller.ts            # shell bar + side nav + route sync
       BaseController.ts            # shared controller utilities
-      Dashboard.controller.ts      # active flows table
+      Dashboard.controller.ts      # summary tiles, recent activity, active flows table
       EngagementFlows.controller.ts    # list with CRUD actions
       EngagementFlowObject.controller.ts  # create/edit object page
       Messages.controller.ts       # messages table + actions
@@ -66,7 +66,7 @@ studio-mvp/
       models.ts                    # device model factory
     view/
       App.view.xml                 # root: ToolPage + ShellBar + SideNavigation
-      Dashboard.view.xml           # active flows table
+      Dashboard.view.xml           # ScrollContainer + summary tiles + recent activity + active flows table
       EngagementFlows.view.xml     # DynamicPage + filter header + table
       EngagementFlowObject.view.xml  # ObjectPageLayout with form
       Messages.view.xml            # DynamicPage + filter header + table
@@ -113,7 +113,7 @@ interface EngagementFlow {
 
 | Route Pattern | Name | Target |
 |---|---|---|
-| `""` | dashboard | Dashboard — active flows table |
+| `""` | dashboard | Dashboard — summary tiles, recent activity, active flows table |
 | `engagement-flows` | engagementFlows | Full EF list with CRUD |
 | `engagement-flows/create` | engagementFlowCreate | New EF (blank form) |
 | `engagement-flows/create/{messageId}` | engagementFlowCreateFromMessage | New EF with message pre-selected |
@@ -126,7 +126,8 @@ Router target aggregation: `sap.m.App#appContent` inside `sap.tnt.ToolPage`
 
 | Name | Type | Purpose |
 |---|---|---|
-| `data` | JSONModel | All app data: messages, engagementFlows, emailTemplates. Loaded via fetch in Component.ts |
+| `data` | JSONModel | All app data: messages, engagementFlows, emailTemplates. Loaded via fetch in Component.ts. `Component.dataLoaded` promise resolves when ready |
+| `dashboardModel` | JSONModel | Local to Dashboard — computed tile counts + recent activity list |
 | `editModel` | JSONModel | Local to EF Object Page — form state for create/edit, avoids mutating `data` prematurely |
 | `viewModel` | JSONModel | Local to App controller — tracks selected nav key |
 | `i18n` | ResourceModel | UI strings from `i18n/i18n.properties` |
@@ -136,9 +137,19 @@ Router target aggregation: `sap.m.App#appContent` inside `sap.tnt.ToolPage`
 
 ### Shell
 - `sap.tnt.ToolPage` with `sap.f.ShellBar` header and `sap.tnt.SideNavigation`
-- ShellBar shows SAP logo, "Orchestration Studio" title, Joule/Notifications/Profile (visible but non-functional)
+- ShellBar shows SAP logo, "Orchestration Studio" title, menu button (toggles side nav), Joule/Notifications/Profile (visible but non-functional)
+- Side navigation is collapsible via ShellBar menu button (`ToolPage.sideExpanded` toggle)
 - Side nav items: Dashboard, Engagement Flows, Library > Messages
 - Route changes sync the selected nav key
+
+### Dashboard
+- No page header — `sap.m.ScrollContainer` wrapper (the side nav indicates the current page)
+- 4 `sap.m.GenericTile` summary tiles: Active Flows, Inactive Flows, Messages In Use, Eligible Messages
+- Tiles show `NumericContent` with value/scale (e.g. "6 /10") and navigate to relevant list pages on press
+- Recent Activity: `sap.m.List` with `FeedListItem` showing 5 most recent items (flows + messages merged, sorted by date)
+- Active Engagement Flows table (filtered to Active status only) with Deactivate action
+- All dashboard data computed in `_computeDashboardData()` from `data` model, set on local `dashboardModel`
+- Awaits `Component.dataLoaded` promise on route match to handle async data loading
 
 ### List Pages (Engagement Flows, Messages)
 - `sap.f.DynamicPage` with filter controls in the header (not `sap.ui.comp.FilterBar` — that requires OData metadata)
@@ -185,6 +196,15 @@ Router target aggregation: `sap.m.App#appContent` inside `sap.tnt.ToolPage`
 - **Expression bindings** must guard against null: `{= !!${editModel>/foo} && ${editModel>/foo}.length > 0 }`
 - **Always use proper imports** for Filter/FilterOperator — never use global `sap.ui.model.Filter`
 - **TypeScript event types:** use `Control$EventEvent` pattern (e.g. `SideNavigation$ItemSelectEvent`, `Table$SelectionChangeEvent`)
+- **Async data loading race condition:** Router initializes before `fetch` completes — controllers that need data on first route match must await `Component.dataLoaded`
+- **`sapUiSmallMargin` on panels causes horizontal overflow** — panels default to 100% width, so left+right margins push beyond the container. Use vertical-only margin classes and page-level padding instead
+
+## Deployment
+
+- **GitHub Pages** via GitHub Actions (`.github/workflows/deploy.yml`)
+- Triggers on push to `main` — builds with `npm run build`, rewrites UI5 bootstrap to CDN URL, deploys `dist/` to Pages
+- Live URL: `https://emartech.github.io/ux-studio-proto-mvp/index.html`
+- Remote: `git@github.com:emartech/ux-studio-proto-mvp.git`
 
 ## Architecture Direction
 

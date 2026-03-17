@@ -7,9 +7,8 @@
 		formatter: 'com/sap/orchestrationstudio/model/formatter'
 	}">
 
-	<Page id="dashboardPage" title="{i18n>dashboardTitle}" showNavButton="false" class="osDashboardPage">
-		<content>
-			<!-- Summary Tiles -->
+	<ScrollContainer id="dashboardPage" height="100%" vertical="true" horizontal="false" class="osDashboardPage">
+		<!-- Summary Tiles -->
 			<FlexBox direction="Row" wrap="Wrap" class="sapUiSmallMarginTop sapUiSmallMarginBottom" renderType="Bare">
 				<GenericTile
 					header="{i18n>dashboardTileActiveFlows}"
@@ -172,7 +171,6 @@
 					</items>
 				</Table>
 			</Panel>
-		</content>
-	</Page>
+	</ScrollContainer>
 
 </mvc:View>

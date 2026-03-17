@@ -41,6 +41,7 @@
     - Help
     - Profile
 - Navigation must use ui5-side-navigation: [https://www.sap.com/design-system/fiori-design-web/v1-136/ui-elements/side-navigation/](https://www.sap.com/design-system/fiori-design-web/v1-136/ui-elements/side-navigation/)
+  - It must be collapsable
 - Tables must have filter bars. Using `sap.f.DynamicPage` with filter controls in the header (not `sap.ui.comp.FilterBar` — that requires OData metadata not available in this JSON-only prototype)
 - Contradictory actions must be disabled based on the current state of the selected item:
   - Eligible messages: “Mark As Eligible” disabled, “Mark As Not Eligible” and “Create Engagement Flow” enabled
@@ -57,6 +58,7 @@
 
 # Dashboard
 
+- No page header (the side navigation indicates the current page)
 - Active Engagement Flows
 - User can deactivate active flows directly from the dashboard
 
