@@ -13,6 +13,7 @@ export default class Component extends UIComponent {
 	};
 
 	private contentDensityClass: string;
+	public dataLoaded: Promise<void>;
 
 	public init(): void {
 		super.init();
@@ -25,7 +26,7 @@ export default class Component extends UIComponent {
 		const oFlowsPromise = fetch("./model/data/engagementFlows.json").then(r => r.json());
 		const oTemplatesPromise = fetch("./model/data/emailTemplates.json").then(r => r.json());
 
-		void Promise.all([oMessagesPromise, oFlowsPromise, oTemplatesPromise]).then(([messages, engagementFlows, emailTemplates]) => {
+		this.dataLoaded = Promise.all([oMessagesPromise, oFlowsPromise, oTemplatesPromise]).then(([messages, engagementFlows, emailTemplates]) => {
 			oDataModel.setData({ messages, engagementFlows, emailTemplates });
 		});
 		oDataModel.setSizeLimit(200);

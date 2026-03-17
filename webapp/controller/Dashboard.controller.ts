@@ -11,6 +11,7 @@ import MessageBox from "sap/m/MessageBox";
 import MessageToast from "sap/m/MessageToast";
 import Event from "sap/ui/base/Event";
 import formatter from "../model/formatter";
+import type Component from "../Component";
 
 interface FlowData {
 	flowId: string;
@@ -62,9 +63,14 @@ export default class Dashboard extends BaseController {
 	}
 
 	private onRouteMatched(): void {
-		this._computeDashboardData();
+		const oComponent = this.getOwnerComponent() as Component;
+		void oComponent.dataLoaded.then(() => {
+			this._computeDashboardData();
+			this._applyActiveFlowsFilter();
+		});
+	}
 
-		// Apply filter to only show active flows
+	private _applyActiveFlowsFilter(): void {
 		const oTable = this.byId("activeFlowsTable") as Table;
 		oTable.removeSelections(true);
 		(this.byId("btnDashDeactivate") as Button).setEnabled(false);
