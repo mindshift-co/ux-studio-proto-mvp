@@ -1,0 +1,102 @@
+[
+	{
+		"flowId": "EF001",
+		"flowName": "Sales Welcome Onboarding",
+		"messageId": "MSG001",
+		"messageName": "Welcome Series - Day 1",
+		"lineOfBusiness": "Sales Cloud",
+		"createdOn": "2025-11-20",
+		"createdBy": "Sarah Chen",
+		"status": "Active"
+	},
+	{
+		"flowId": "EF002",
+		"flowName": "Sales Onboarding Follow-Up",
+		"messageId": "MSG002",
+		"messageName": "Welcome Series - Day 3",
+		"lineOfBusiness": "Sales Cloud",
+		"createdOn": "2025-11-21",
+		"createdBy": "Sarah Chen",
+		"status": "Active"
+	},
+	{
+		"flowId": "EF003",
+		"flowName": "Service Product Announcement",
+		"messageId": "MSG003",
+		"messageName": "Product Update - Q4 Release",
+		"lineOfBusiness": "Services Cloud",
+		"createdOn": "2025-12-02",
+		"createdBy": "Marcus Weber",
+		"status": "Active"
+	},
+	{
+		"flowId": "EF004",
+		"flowName": "Sales Newsletter Distribution",
+		"messageId": "MSG004",
+		"messageName": "Monthly Newsletter - December",
+		"lineOfBusiness": "Sales Cloud",
+		"createdOn": "2025-12-06",
+		"createdBy": "Lisa Park",
+		"status": "Active"
+	},
+	{
+		"flowId": "EF005",
+		"flowName": "Service Renewal Notification",
+		"messageId": "MSG005",
+		"messageName": "Renewal Reminder",
+		"lineOfBusiness": "Services Cloud",
+		"createdOn": "2025-12-11",
+		"createdBy": "James Morton",
+		"status": "Active"
+	},
+	{
+		"flowId": "EF006",
+		"flowName": "Sales DE Welcome Campaign",
+		"messageId": "MSG006",
+		"messageName": "Willkommensserie - Tag 1",
+		"lineOfBusiness": "Sales Cloud",
+		"createdOn": "2025-11-25",
+		"createdBy": "Sarah Chen",
+		"status": "Active"
+	},
+	{
+		"flowId": "EF007",
+		"flowName": "Service AI Feature Rollout",
+		"messageId": "MSG007",
+		"messageName": "Feature Announcement - AI Assistant",
+		"lineOfBusiness": "Services Cloud",
+		"createdOn": "2025-12-13",
+		"createdBy": "Marcus Weber",
+		"status": "Inactive"
+	},
+	{
+		"flowId": "EF008",
+		"flowName": "Sales Feedback Collection",
+		"messageId": "MSG008",
+		"messageName": "Customer Survey",
+		"lineOfBusiness": "Sales Cloud",
+		"createdOn": "2025-12-15",
+		"createdBy": "Lisa Park",
+		"status": "Inactive"
+	},
+	{
+		"flowId": "EF009",
+		"flowName": "Service Customer Survey",
+		"messageId": "MSG008",
+		"messageName": "Customer Survey",
+		"lineOfBusiness": "Services Cloud",
+		"createdOn": "2025-12-16",
+		"createdBy": "Lisa Park",
+		"status": "Inactive"
+	},
+	{
+		"flowId": "EF010",
+		"flowName": "Service Renewal Follow-Up",
+		"messageId": "MSG005",
+		"messageName": "Renewal Reminder",
+		"lineOfBusiness": "Services Cloud",
+		"createdOn": "2025-12-20",
+		"createdBy": "James Morton",
+		"status": "Inactive"
+	}
+]

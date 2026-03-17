@@ -1,0 +1,23 @@
+/* Token tag styling for inline email preview */
+.osTokenTag {
+	display: inline-block;
+	background-color: #e8f0fe;
+	color: #0a6ed1;
+	border: 1px solid #b3d4fc;
+	border-radius: 4px;
+	padding: 1px 8px;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	font-family: '72', Arial, Helvetica, sans-serif;
+	vertical-align: baseline;
+}
+
+/* Ensure side navigation has consistent styling */
+.sapTntToolPage .sapTntSideNavigation {
+	border-right: 1px solid #d9d9d9;
+}
+
+/* Email preview dialog scroll container */
+.sapMDialogScroll {
+	overflow: auto;
+}

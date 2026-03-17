@@ -1,0 +1,123 @@
+<mvc:View
+	controllerName="com.sap.orchestrationstudio.controller.Messages"
+	xmlns="sap.m"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:f="sap.f"
+	xmlns:core="sap.ui.core"
+	core:require="{
+		formatter: 'com/sap/orchestrationstudio/model/formatter'
+	}">
+
+	<f:DynamicPage id="messagesPage" headerExpanded="true" toggleHeaderOnTitleClick="true">
+		<f:title>
+			<f:DynamicPageTitle>
+				<f:heading>
+					<Title text="{i18n>msgTitle}" />
+				</f:heading>
+			</f:DynamicPageTitle>
+		</f:title>
+		<f:header>
+			<f:DynamicPageHeader pinnable="true">
+				<HBox wrap="Wrap" class="sapUiSmallMarginBottom">
+					<VBox class="sapUiSmallMarginEnd">
+						<Label text="{i18n>msgFilterName}" />
+						<SearchField
+							id="msgSearchField"
+							width="16rem"
+							search=".onFilter"
+							liveChange=".onFilter" />
+					</VBox>
+					<VBox class="sapUiSmallMarginEnd">
+						<Label text="{i18n>msgFilterStatus}" />
+						<Select id="msgStatusFilter" change=".onFilter" width="10rem">
+							<core:Item key="" text="{i18n>msgFilterAll}" />
+							<core:Item key="In Use" text="In Use" />
+							<core:Item key="Not In Use" text="Not In Use" />
+						</Select>
+					</VBox>
+					<VBox>
+						<Label text="{i18n>msgFilterEligibility}" />
+						<Select id="msgEligibilityFilter" change=".onFilter" width="12rem">
+							<core:Item key="" text="{i18n>msgFilterAll}" />
+							<core:Item key="Eligible" text="Eligible" />
+							<core:Item key="Not Eligible" text="Not Eligible" />
+						</Select>
+					</VBox>
+				</HBox>
+			</f:DynamicPageHeader>
+		</f:header>
+		<f:content>
+			<Table
+				id="messagesTable"
+				items="{
+					path: 'data>/messages',
+					sorter: { path: 'createdOn', descending: true }
+				}"
+				mode="SingleSelectLeft"
+				selectionChange=".onSelectionChange"
+				noDataText="{i18n>msgNoData}">
+				<headerToolbar>
+					<OverflowToolbar>
+						<ToolbarSpacer />
+						<Button
+							id="btnMarkEligible"
+							text="{i18n>msgMarkEligible}"
+							icon="sap-icon://accept"
+							enabled="false"
+							press=".onMarkEligible" />
+						<Button
+							id="btnCreateEF"
+							text="{i18n>msgCreateEF}"
+							icon="sap-icon://create"
+							type="Emphasized"
+							enabled="false"
+							press=".onCreateEF" />
+					</OverflowToolbar>
+				</headerToolbar>
+				<columns>
+					<Column>
+						<Text text="{i18n>msgColName}" />
+					</Column>
+					<Column>
+						<Text text="{i18n>msgColCreatedOn}" />
+					</Column>
+					<Column>
+						<Text text="{i18n>msgColCreatedBy}" />
+					</Column>
+					<Column>
+						<Text text="{i18n>msgColStatus}" />
+					</Column>
+					<Column>
+						<Text text="{i18n>msgColEligibility}" />
+					</Column>
+				</columns>
+				<items>
+					<ColumnListItem>
+						<Text text="{data>messageName}" />
+						<Text text="{
+							path: 'data>createdOn',
+							formatter: 'formatter.formatDate'
+						}" />
+						<Text text="{data>createdBy}" />
+						<ObjectStatus
+							text="{
+								parts: ['data>messageId', 'data>/engagementFlows'],
+								formatter: 'formatter.getMessageStatus'
+							}"
+							state="{
+								parts: ['data>messageId', 'data>/engagementFlows'],
+								formatter: 'formatter.getMessageStatusState'
+							}" />
+						<ObjectStatus
+							text="{data>flowEligibility}"
+							state="{
+								path: 'data>flowEligibility',
+								formatter: 'formatter.formatEligibilityState'
+							}" />
+					</ColumnListItem>
+				</items>
+			</Table>
+		</f:content>
+	</f:DynamicPage>
+
+</mvc:View>
