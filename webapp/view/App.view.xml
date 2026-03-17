@@ -6,13 +6,15 @@
 	xmlns:tnt="sap.tnt"
 	xmlns:f="sap.f">
 
-	<tnt:ToolPage id="toolPage">
+	<tnt:ToolPage id="toolPage" sideExpanded="true">
 		<tnt:header>
 			<f:ShellBar
 				title="{i18n>shellTitle}"
 				showNotifications="true"
 				showProductSwitcher="false"
 				showSearch="false"
+				showMenuButton="true"
+				menuButtonPressed=".onMenuButtonPress"
 				homeIcon="./branding/sap_logo.svg"
 				homeIconTooltip="SAP">
 				<f:additionalContent>

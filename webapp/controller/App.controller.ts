@@ -1,6 +1,7 @@
 import BaseController from "./BaseController";
 import JSONModel from "sap/ui/model/json/JSONModel";
 import { SideNavigation$ItemSelectEvent } from "sap/tnt/SideNavigation";
+import ToolPage from "sap/tnt/ToolPage";
 
 /**
  * @namespace com.sap.orchestrationstudio.controller
@@ -26,6 +27,11 @@ export default class App extends BaseController {
 
 	private onRouteMatched(sKey: string): void {
 		(this.getView().getModel("viewModel") as JSONModel).setProperty("/selectedKey", sKey);
+	}
+
+	public onMenuButtonPress(): void {
+		const oToolPage = this.byId("toolPage") as ToolPage;
+		oToolPage.setSideExpanded(!oToolPage.getSideExpanded());
 	}
 
 	public onSideNavSelect(oEvent: SideNavigation$ItemSelectEvent): void {
