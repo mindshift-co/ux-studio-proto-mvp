@@ -41,8 +41,11 @@
     - Help
     - Profile
 - Navigation must use ui5-side-navigation: [https://www.sap.com/design-system/fiori-design-web/v1-136/ui-elements/side-navigation/](https://www.sap.com/design-system/fiori-design-web/v1-136/ui-elements/side-navigation/)
-  - It must be collapsable
+  - It must be collapsable via the ShellBar menu button
+  - Selected item syncs with the current route
 - Tables must have filter bars. Using `sap.f.DynamicPage` with filter controls in the header (not `sap.ui.comp.FilterBar` — that requires OData metadata not available in this JSON-only prototype)
+- Tables default sort by Created On (descending)
+- Destructive/state-change actions show a confirmation dialog, followed by a success toast message
 - Contradictory actions must be disabled based on the current state of the selected item:
   - Eligible messages: “Mark As Eligible” disabled, “Mark As Not Eligible” and “Create Engagement Flow” enabled
   - Not Eligible messages: “Mark As Not Eligible” disabled, “Mark As Eligible” enabled, “Create Engagement Flow” disabled
@@ -59,13 +62,20 @@
 # Dashboard
 
 - No page header (the side navigation indicates the current page)
-- Active Engagement Flows
+- Summary tiles showing key metrics (clickable — navigate to relevant list pages):
+  - Active Flows (count / total)
+  - Inactive Flows (count / total)
+  - Messages In Use (count / total)
+  - Eligible Messages (count / total)
+- Recent Activity feed: 5 most recent items (flows + messages merged, sorted by date) showing creator, action, and timestamp
+- Active Engagement Flows table (filtered to Active status only)
 - User can deactivate active flows directly from the dashboard
 
 # Engagement Flows
 
 - Engagement Flows in table
 - Table must have a filter bar. Columns: Engagement Flow Name, Message Name, Line of Business, Created On, Created By, Status
+  - Filter controls: Name search, Line of Business select, Status select
   - Status values: Inactive, Active
   - Line of Business values: Sales Cloud, Services Cloud
 
@@ -96,6 +106,7 @@
   - Engagement Flow name
   - Change Line of Business
   - Change selected message
+- Footer actions: Save, Activate/Deactivate (context-dependent), Cancel
 
 ### Remove Engagement Flow
 
@@ -113,7 +124,8 @@
 
 * Messages in table
 * Columns: Message Name, Created On, Created By, Status, Flow Eligibility
-  * Status values: In Use, Not In Use
+  * Filter controls: Name search, Status select, Flow Eligibility select
+  * Status values: In Use, Not In Use (computed — "In Use" if message is referenced by any Engagement Flow)
   * Flow Eligibility values: Eligible, Not Eligible
 
 ### Message Actions
