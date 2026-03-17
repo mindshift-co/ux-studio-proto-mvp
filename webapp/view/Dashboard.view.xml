@@ -7,11 +7,112 @@
 		formatter: 'com/sap/orchestrationstudio/model/formatter'
 	}">
 
-	<Page id="dashboardPage" title="{i18n>dashboardTitle}" showNavButton="false">
+	<Page id="dashboardPage" title="{i18n>dashboardTitle}" showNavButton="false" class="osDashboardPage">
 		<content>
-			<Panel headerText="{i18n>dashboardActiveFlows}" class="sapUiSmallMargin">
+			<!-- Summary Tiles -->
+			<FlexBox direction="Row" wrap="Wrap" class="sapUiSmallMarginTop sapUiSmallMarginBottom" renderType="Bare">
+				<GenericTile
+					header="{i18n>dashboardTileActiveFlows}"
+					subheader="{i18n>dashboardTileSubEngagementFlows}"
+					frameType="OneByOne"
+					press=".onTilePress">
+					<customData>
+						<core:CustomData key="navTarget" value="engagementFlows" />
+					</customData>
+					<tileContent>
+						<TileContent>
+							<content>
+								<NumericContent
+									value="{dashboardModel>/activeFlows}"
+									scale="/{dashboardModel>/totalFlows}"
+									icon="sap-icon://process"
+									valueColor="Good" />
+							</content>
+						</TileContent>
+					</tileContent>
+				</GenericTile>
+				<GenericTile
+					header="{i18n>dashboardTileInactiveFlows}"
+					subheader="{i18n>dashboardTileSubEngagementFlows}"
+					frameType="OneByOne"
+					class="sapUiTinyMarginBegin"
+					press=".onTilePress">
+					<customData>
+						<core:CustomData key="navTarget" value="engagementFlows" />
+					</customData>
+					<tileContent>
+						<TileContent>
+							<content>
+								<NumericContent
+									value="{dashboardModel>/inactiveFlows}"
+									scale="/{dashboardModel>/totalFlows}"
+									icon="sap-icon://lateness"
+									valueColor="Neutral" />
+							</content>
+						</TileContent>
+					</tileContent>
+				</GenericTile>
+				<GenericTile
+					header="{i18n>dashboardTileMessagesInUse}"
+					subheader="{i18n>dashboardTileSubMessages}"
+					frameType="OneByOne"
+					class="sapUiTinyMarginBegin"
+					press=".onTilePress">
+					<customData>
+						<core:CustomData key="navTarget" value="messages" />
+					</customData>
+					<tileContent>
+						<TileContent>
+							<content>
+								<NumericContent
+									value="{dashboardModel>/messagesInUse}"
+									scale="/{dashboardModel>/totalMessages}"
+									icon="sap-icon://email"
+									valueColor="Good" />
+							</content>
+						</TileContent>
+					</tileContent>
+				</GenericTile>
+				<GenericTile
+					header="{i18n>dashboardTileEligibleMessages}"
+					subheader="{i18n>dashboardTileSubMessages}"
+					frameType="OneByOne"
+					class="sapUiTinyMarginBegin"
+					press=".onTilePress">
+					<customData>
+						<core:CustomData key="navTarget" value="messages" />
+					</customData>
+					<tileContent>
+						<TileContent>
+							<content>
+								<NumericContent
+									value="{dashboardModel>/eligibleMessages}"
+									scale="/{dashboardModel>/totalMessages}"
+									icon="sap-icon://accept"
+									valueColor="Good" />
+							</content>
+						</TileContent>
+					</tileContent>
+				</GenericTile>
+			</FlexBox>
+
+			<!-- Recent Activity -->
+			<Panel headerText="{i18n>dashboardRecentActivity}" class="sapUiSmallMarginTop sapUiSmallMarginBottom">
+				<List items="{dashboardModel>/recentActivity}" showNoData="false">
+					<FeedListItem
+						icon="{dashboardModel>icon}"
+						sender="{dashboardModel>sender}"
+						text="{dashboardModel>text}"
+						timestamp="{dashboardModel>timestamp}"
+						showIcon="true" />
+				</List>
+			</Panel>
+
+			<!-- Active Engagement Flows Table -->
+			<Panel headerText="{i18n>dashboardActiveFlows}" class="sapUiSmallMarginTop sapUiSmallMarginBottom">
 				<Table
 					id="activeFlowsTable"
+					fixedLayout="true"
 					items="{
 						path: 'data>/engagementFlows',
 						sorter: { path: 'createdOn', descending: true }

@@ -17,6 +17,11 @@
 	border-right: 1px solid #d9d9d9;
 }
 
+/* Dashboard page content padding to replace per-element horizontal margins */
+.osDashboardPage > section {
+	padding: 0 1rem;
+}
+
 /* Email preview dialog scroll container */
 .sapMDialogScroll {
 	overflow: auto;

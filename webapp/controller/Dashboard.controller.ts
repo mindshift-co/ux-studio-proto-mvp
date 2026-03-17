@@ -9,16 +9,61 @@ import ColumnListItem from "sap/m/ColumnListItem";
 import Button from "sap/m/Button";
 import MessageBox from "sap/m/MessageBox";
 import MessageToast from "sap/m/MessageToast";
+import Event from "sap/ui/base/Event";
+import formatter from "../model/formatter";
+
+interface FlowData {
+	flowId: string;
+	flowName: string;
+	messageId: string;
+	messageName: string;
+	lineOfBusiness: string;
+	createdOn: string;
+	createdBy: string;
+	status: string;
+}
+
+interface MessageData {
+	messageId: string;
+	messageName: string;
+	language: string;
+	createdOn: string;
+	createdBy: string;
+	flowEligibility: string;
+}
+
+interface ActivityItem {
+	icon: string;
+	sender: string;
+	text: string;
+	timestamp: string;
+	sortDate: string;
+}
 
 /**
  * @namespace com.sap.orchestrationstudio.controller
  */
 export default class Dashboard extends BaseController {
+	private formatter = formatter;
+
 	public onInit(): void {
+		const oDashboardModel = new JSONModel({
+			activeFlows: 0,
+			inactiveFlows: 0,
+			totalFlows: 0,
+			messagesInUse: 0,
+			eligibleMessages: 0,
+			totalMessages: 0,
+			recentActivity: [] as ActivityItem[]
+		});
+		this.getView().setModel(oDashboardModel, "dashboardModel");
+
 		this.getRouter().getRoute("dashboard").attachPatternMatched(this.onRouteMatched, this);
 	}
 
 	private onRouteMatched(): void {
+		this._computeDashboardData();
+
 		// Apply filter to only show active flows
 		const oTable = this.byId("activeFlowsTable") as Table;
 		oTable.removeSelections(true);
@@ -26,6 +71,62 @@ export default class Dashboard extends BaseController {
 		const oBinding = oTable.getBinding("items");
 		if (oBinding) {
 			oBinding.filter([new Filter("status", FilterOperator.EQ, "Active")]);
+		}
+	}
+
+	private _computeDashboardData(): void {
+		const oDataModel = this.getView().getModel("data") as JSONModel;
+		const aFlows = (oDataModel.getProperty("/engagementFlows") || []) as FlowData[];
+		const aMessages = (oDataModel.getProperty("/messages") || []) as MessageData[];
+
+		const iActiveFlows = aFlows.filter((f) => f.status === "Active").length;
+		const iInactiveFlows = aFlows.filter((f) => f.status === "Inactive").length;
+		const iTotalFlows = aFlows.length;
+
+		const aFlowMessageIds = new Set(aFlows.map((f) => f.messageId));
+		const iMessagesInUse = aMessages.filter((m) => aFlowMessageIds.has(m.messageId)).length;
+		const iEligibleMessages = aMessages.filter((m) => m.flowEligibility === "Eligible").length;
+		const iTotalMessages = aMessages.length;
+
+		// Build recent activity list
+		const aFlowActivities: ActivityItem[] = aFlows.map((f) => ({
+			icon: "sap-icon://process",
+			sender: f.createdBy,
+			text: `Created engagement flow "${f.flowName}" (${f.lineOfBusiness})`,
+			timestamp: this.formatter.formatDate(f.createdOn),
+			sortDate: f.createdOn
+		}));
+
+		const aMessageActivities: ActivityItem[] = aMessages.map((m) => ({
+			icon: "sap-icon://email",
+			sender: m.createdBy,
+			text: `Created message "${m.messageName}" (${m.language})`,
+			timestamp: this.formatter.formatDate(m.createdOn),
+			sortDate: m.createdOn
+		}));
+
+		const aRecentActivity = aFlowActivities
+			.concat(aMessageActivities)
+			.sort((a, b) => b.sortDate.localeCompare(a.sortDate))
+			.slice(0, 5);
+
+		const oDashboardModel = this.getView().getModel("dashboardModel") as JSONModel;
+		oDashboardModel.setData({
+			activeFlows: iActiveFlows,
+			inactiveFlows: iInactiveFlows,
+			totalFlows: iTotalFlows,
+			messagesInUse: iMessagesInUse,
+			eligibleMessages: iEligibleMessages,
+			totalMessages: iTotalMessages,
+			recentActivity: aRecentActivity
+		});
+	}
+
+	public onTilePress(oEvent: Event): void {
+		const oSource = oEvent.getSource() as import("sap/m/GenericTile").default;
+		const sTarget = oSource.data("navTarget") as string;
+		if (sTarget) {
+			this.getRouter().navTo(sTarget);
 		}
 	}
 
@@ -54,6 +155,7 @@ export default class Dashboard extends BaseController {
 						oTable.removeSelections(true);
 						(this.byId("btnDashDeactivate") as Button).setEnabled(false);
 						MessageToast.show(`"${sName}" deactivated.`);
+						this._computeDashboardData();
 					}
 				}
 			}
