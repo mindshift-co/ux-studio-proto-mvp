@@ -74,6 +74,9 @@
 						<Text text="{i18n>efColMessage}" />
 					</Column>
 					<Column>
+						<Text text="{i18n>efColSignal}" />
+					</Column>
+					<Column>
 						<Text text="{i18n>efColLoB}" />
 					</Column>
 					<Column>
@@ -90,6 +93,7 @@
 					<ColumnListItem>
 						<Text text="{data>flowName}" />
 						<Text text="{data>messageName}" />
+						<Text text="{data>signalName}" />
 						<Text text="{data>lineOfBusiness}" />
 						<Text text="{
 							path: 'data>createdOn',

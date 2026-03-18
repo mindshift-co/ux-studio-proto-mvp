@@ -1,0 +1,102 @@
+[
+	{
+		"signalId": "SIG001",
+		"signalName": "Quote Acceptance Confirmation",
+		"signalType": "Behavioral",
+		"lineOfBusiness": "Sales Cloud",
+		"description": "Triggered when a customer accepts a sales quote",
+		"flowEligibility": "Eligible",
+		"createdBy": "Sarah Chen",
+		"createdOn": "2025-11-18"
+	},
+	{
+		"signalId": "SIG002",
+		"signalName": "Lead Score Threshold Reached",
+		"signalType": "Behavioral",
+		"lineOfBusiness": "Sales Cloud",
+		"description": "Triggered when a lead score exceeds the configured threshold",
+		"flowEligibility": "Eligible",
+		"createdBy": "Lisa Park",
+		"createdOn": "2025-11-22"
+	},
+	{
+		"signalId": "SIG003",
+		"signalName": "Opportunity Stage Change",
+		"signalType": "Behavioral",
+		"lineOfBusiness": "Sales Cloud",
+		"description": "Triggered when an opportunity moves to a new sales stage",
+		"flowEligibility": "Eligible",
+		"createdBy": "Marcus Weber",
+		"createdOn": "2025-11-28"
+	},
+	{
+		"signalId": "SIG004",
+		"signalName": "Service Case Opened",
+		"signalType": "Behavioral",
+		"lineOfBusiness": "Services Cloud",
+		"description": "Triggered when a new service case is created by a customer",
+		"flowEligibility": "Eligible",
+		"createdBy": "James Morton",
+		"createdOn": "2025-12-01"
+	},
+	{
+		"signalId": "SIG005",
+		"signalName": "Contract Renewal Due",
+		"signalType": "Behavioral",
+		"lineOfBusiness": "Services Cloud",
+		"description": "Triggered 30 days before a service contract renewal date",
+		"flowEligibility": "Eligible",
+		"createdBy": "Sarah Chen",
+		"createdOn": "2025-12-05"
+	},
+	{
+		"signalId": "SIG006",
+		"signalName": "Deal Registration Submitted",
+		"signalType": "Behavioral",
+		"lineOfBusiness": "Sales Cloud",
+		"description": "Triggered when a partner submits a new deal registration",
+		"flowEligibility": "Eligible",
+		"createdBy": "Lisa Park",
+		"createdOn": "2025-12-08"
+	},
+	{
+		"signalId": "SIG007",
+		"signalName": "Customer Satisfaction Survey Completed",
+		"signalType": "Behavioral",
+		"lineOfBusiness": "Services Cloud",
+		"description": "Triggered when a customer completes a CSAT survey",
+		"flowEligibility": "Eligible",
+		"createdBy": "Marcus Weber",
+		"createdOn": "2025-12-10"
+	},
+	{
+		"signalId": "SIG008",
+		"signalName": "SLA Breach Warning",
+		"signalType": "Behavioral",
+		"lineOfBusiness": "Services Cloud",
+		"description": "Triggered when a service case approaches SLA breach threshold",
+		"flowEligibility": "Not Eligible",
+		"createdBy": "James Morton",
+		"createdOn": "2025-12-12"
+	},
+	{
+		"signalId": "SIG009",
+		"signalName": "Pipeline Value Change",
+		"signalType": "Behavioral",
+		"lineOfBusiness": "Sales Cloud",
+		"description": "Triggered when total pipeline value changes by more than 10%",
+		"flowEligibility": "Eligible",
+		"createdBy": "Sarah Chen",
+		"createdOn": "2025-12-14"
+	},
+	{
+		"signalId": "SIG010",
+		"signalName": "Account Inactivity Alert",
+		"signalType": "Behavioral",
+		"lineOfBusiness": "Sales Cloud",
+		"description": "Triggered when an account has no activity for 30 days",
+		"flowEligibility": "Not Eligible",
+		"createdBy": "Lisa Park",
+		"createdOn": "2025-12-18"
+	}
+]

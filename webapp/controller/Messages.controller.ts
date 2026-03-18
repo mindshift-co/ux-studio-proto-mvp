@@ -17,6 +17,8 @@ import formatter from "../model/formatter";
 interface EngagementFlow {
 	flowId: string;
 	messageId: string;
+	signalId: string;
+	status: string;
 }
 
 /**

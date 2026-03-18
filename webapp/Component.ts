@@ -25,9 +25,10 @@ export default class Component extends UIComponent {
 		const oMessagesPromise = fetch("./model/data/messages.json").then(r => r.json());
 		const oFlowsPromise = fetch("./model/data/engagementFlows.json").then(r => r.json());
 		const oTemplatesPromise = fetch("./model/data/emailTemplates.json").then(r => r.json());
+		const oSignalsPromise = fetch("./model/data/signals.json").then(r => r.json());
 
-		this.dataLoaded = Promise.all([oMessagesPromise, oFlowsPromise, oTemplatesPromise]).then(([messages, engagementFlows, emailTemplates]) => {
-			oDataModel.setData({ messages, engagementFlows, emailTemplates });
+		this.dataLoaded = Promise.all([oMessagesPromise, oFlowsPromise, oTemplatesPromise, oSignalsPromise]).then(([messages, engagementFlows, emailTemplates, signals]) => {
+			oDataModel.setData({ messages, engagementFlows, emailTemplates, signals });
 		});
 		oDataModel.setSizeLimit(200);
 		this.setModel(oDataModel, "data");

@@ -93,6 +93,27 @@
 						</TileContent>
 					</tileContent>
 				</GenericTile>
+				<GenericTile
+					header="{i18n>dashboardTileEligibleSignals}"
+					subheader="{i18n>dashboardTileSubSignals}"
+					frameType="OneByOne"
+					class="sapUiTinyMarginBegin"
+					press=".onTilePress">
+					<customData>
+						<core:CustomData key="navTarget" value="signals" />
+					</customData>
+					<tileContent>
+						<TileContent>
+							<content>
+								<NumericContent
+									value="{dashboardModel>/eligibleSignals}"
+									scale="/{dashboardModel>/totalSignals}"
+									icon="sap-icon://alert"
+									valueColor="Good" />
+							</content>
+						</TileContent>
+					</tileContent>
+				</GenericTile>
 			</FlexBox>
 
 			<!-- Recent Activity -->
@@ -139,6 +160,9 @@
 							<Text text="{i18n>efColMessage}" />
 						</Column>
 						<Column>
+							<Text text="{i18n>efColSignal}" />
+						</Column>
+						<Column>
 							<Text text="{i18n>efColLoB}" />
 						</Column>
 						<Column>
@@ -155,6 +179,7 @@
 						<ColumnListItem type="Navigation" press=".onFlowPress">
 							<Text text="{data>flowName}" />
 							<Text text="{data>messageName}" />
+							<Text text="{data>signalName}" />
 							<Text text="{data>lineOfBusiness}" />
 							<Text text="{
 								path: 'data>createdOn',

@@ -50,6 +50,7 @@ studio-mvp/
       EngagementFlows.controller.ts    # list with CRUD actions
       EngagementFlowObject.controller.ts  # create/edit object page
       Messages.controller.ts       # messages table + actions
+      Signals.controller.ts        # signals table + actions
     css/
       style.css                    # token styling, custom overrides
     fragment/
@@ -61,6 +62,7 @@ studio-mvp/
       data/
         messages.json              # 12 message records
         engagementFlows.json       # 10 engagement flow records
+        signals.json               # 10 signal records
         emailTemplates.json        # HTML email templates keyed by messageId
       formatter.ts                 # status computation, date formatting, token processing
       models.ts                    # device model factory
@@ -70,13 +72,16 @@ studio-mvp/
       EngagementFlows.view.xml     # DynamicPage + filter header + table
       EngagementFlowObject.view.xml  # ObjectPageLayout with form
       Messages.view.xml            # DynamicPage + filter header + table
+      Signals.view.xml             # DynamicPage + filter header + table
 ```
 
 ## Domain Model
 
 **Messages** — email campaigns from SAP Engagement Cloud. Have metadata (language, subject, from name/email, preheader, creator, date), may contain personalization tokens, can be rendered as HTML preview, and can be marked as flow-eligible.
 
-**EngagementFlow** — orchestrations that associate a Message with a Line of Business (Sales Cloud or Services Cloud). Support CRUD operations and activation/deactivation.
+**EngagementFlow** — orchestrations that associate a Message and optionally a Signal with a Line of Business (Sales Cloud or Services Cloud). Support CRUD operations and activation/deactivation.
+
+**Signals** — behavioral triggers/events captured from SAP systems (e.g., quote accepted, case opened) scoped to a Line of Business. Can be marked as flow-eligible and attached to Engagement Flows.
 
 ### Data Shapes
 
@@ -100,14 +105,29 @@ interface EngagementFlow {
   flowName: string;
   messageId: string;
   messageName: string;      // denormalized from Message
+  signalId: string;
+  signalName: string;       // denormalized from Signal
   lineOfBusiness: "Sales Cloud" | "Services Cloud";
   createdOn: string;        // YYYY-MM-DD
   createdBy: string;
   status: "Active" | "Inactive";
 }
+
+interface Signal {
+  signalId: string;
+  signalName: string;
+  signalType: string;       // e.g. "Behavioral"
+  lineOfBusiness: "Sales Cloud" | "Services Cloud";
+  description: string;
+  flowEligibility: "Eligible" | "Not Eligible";
+  createdBy: string;
+  createdOn: string;        // YYYY-MM-DD
+}
 ```
 
 **Message "In Use" status** is computed at runtime via formatter (not stored): `aFlows.some(f => f.messageId === sMessageId)`
+
+**Signal "In Use" status** is computed at runtime via formatter (not stored): `aFlows.some(f => f.signalId === sSignalId)`
 
 ## Routing
 
@@ -117,8 +137,10 @@ interface EngagementFlow {
 | `engagement-flows` | engagementFlows | Full EF list with CRUD |
 | `engagement-flows/create` | engagementFlowCreate | New EF (blank form) |
 | `engagement-flows/create/{messageId}` | engagementFlowCreateFromMessage | New EF with message pre-selected |
+| `engagement-flows/create-from-signal/{signalId}` | engagementFlowCreateFromSignal | New EF with signal pre-selected + LOB auto-filled |
 | `engagement-flows/{flowId}/edit` | engagementFlowEdit | Edit existing EF |
 | `library/messages` | messages | Messages list table |
+| `library/signals` | signals | Signals list table |
 
 Router target aggregation: `sap.m.App#appContent` inside `sap.tnt.ToolPage`
 
@@ -126,7 +148,7 @@ Router target aggregation: `sap.m.App#appContent` inside `sap.tnt.ToolPage`
 
 | Name | Type | Purpose |
 |---|---|---|
-| `data` | JSONModel | All app data: messages, engagementFlows, emailTemplates. Loaded via fetch in Component.ts. `Component.dataLoaded` promise resolves when ready |
+| `data` | JSONModel | All app data: messages, engagementFlows, emailTemplates, signals. Loaded via fetch in Component.ts. `Component.dataLoaded` promise resolves when ready |
 | `dashboardModel` | JSONModel | Local to Dashboard — computed tile counts + recent activity list |
 | `editModel` | JSONModel | Local to EF Object Page — form state for create/edit, avoids mutating `data` prematurely |
 | `viewModel` | JSONModel | Local to App controller — tracks selected nav key |
@@ -139,27 +161,30 @@ Router target aggregation: `sap.m.App#appContent` inside `sap.tnt.ToolPage`
 - `sap.tnt.ToolPage` with `sap.f.ShellBar` header and `sap.tnt.SideNavigation`
 - ShellBar shows SAP logo, "Orchestration Studio" title, menu button (toggles side nav), Joule/Notifications/Profile (visible but non-functional)
 - Side navigation is collapsible via ShellBar menu button (`ToolPage.sideExpanded` toggle)
-- Side nav items: Dashboard, Engagement Flows, Library > Messages
+- Side nav items: Dashboard, Engagement Flows, Library > Messages, Library > Signals
 - Route changes sync the selected nav key
 
 ### Dashboard
 - No page header — `sap.m.ScrollContainer` wrapper (the side nav indicates the current page)
-- 4 `sap.m.GenericTile` summary tiles: Active Flows, Inactive Flows, Messages In Use, Eligible Messages
+- 5 `sap.m.GenericTile` summary tiles: Active Flows, Inactive Flows, Messages In Use, Eligible Messages, Eligible Signals
 - Tiles show `NumericContent` with value/scale (e.g. "6 /10") and navigate to relevant list pages on press
-- Recent Activity: `sap.m.List` with `FeedListItem` showing 5 most recent items (flows + messages merged, sorted by date)
+- Recent Activity: `sap.m.List` with `FeedListItem` showing 5 most recent items (flows + messages + signals merged, sorted by date)
 - Active Engagement Flows table (filtered to Active status only) with Deactivate action
 - All dashboard data computed in `_computeDashboardData()` from `data` model, set on local `dashboardModel`
 - Awaits `Component.dataLoaded` promise on route match to handle async data loading
 
-### List Pages (Engagement Flows, Messages)
+### List Pages (Engagement Flows, Messages, Signals)
 - `sap.f.DynamicPage` with filter controls in the header (not `sap.ui.comp.FilterBar` — that requires OData metadata)
 - `sap.m.Table` with `SingleSelectLeft` mode
 - Toolbar buttons enable/disable based on selection
 
 ### Object Page (EF Create/Edit)
-- `sap.uxap.ObjectPageLayout` with two sections: General Info (form) and Message Details (read-only)
+- `sap.uxap.ObjectPageLayout` with three sections: General Info (form), Message Details (read-only), Signal Details (read-only)
 - Message Select is filtered to Eligible messages only
+- Signal Select is filtered to Eligible signals matching the selected LOB
 - Message Details section appears when a message is selected
+- Signal Details section appears when a signal is selected
+- LOB change re-filters signal dropdown and clears mismatched signal
 - Personalization tokens rendered as `sap.m.Token` controls
 - Email preview via `sap.m.Dialog` containing `sap.ui.core.HTML`
 
@@ -171,7 +196,8 @@ Router target aggregation: `sap.m.App#appContent` inside `sap.tnt.ToolPage`
 ## Dummy Data
 
 - **12 messages:** 8 Eligible, 4 Not Eligible; 7 In Use, 5 Not In Use; Languages: EN/DE/FR/ES
-- **10 flows:** 6 Active, 4 Inactive; 5 Sales Cloud, 5 Services Cloud
+- **10 flows:** 6 Active, 4 Inactive; 5 Sales Cloud, 5 Services Cloud; 5 with signals, 5 without
+- **10 signals:** 8 Eligible, 2 Not Eligible; 6 Sales Cloud, 4 Services Cloud
 - **12 HTML email templates** with realistic Nexora-branded content
 - Fictional company **"Nexora"** for all email branding (not SAP)
 - Personalization tokens: `firstName`, `companyName`, `planName`, `renewalDate`, `lastLoginDate`

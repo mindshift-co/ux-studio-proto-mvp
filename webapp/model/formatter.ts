@@ -3,6 +3,7 @@ import JSONModel from "sap/ui/model/json/JSONModel";
 interface EngagementFlow {
 	flowId: string;
 	messageId: string;
+	signalId: string;
 	status: string;
 }
 
@@ -20,6 +21,22 @@ export default {
 			return "None";
 		}
 		const bInUse = aFlows.some((f) => f.messageId === sMessageId);
+		return bInUse ? "Success" : "None";
+	},
+
+	getSignalStatus(sSignalId: string, aFlows: EngagementFlow[]): string {
+		if (!aFlows || !sSignalId) {
+			return "Not In Use";
+		}
+		const bInUse = aFlows.some((f) => f.signalId === sSignalId);
+		return bInUse ? "In Use" : "Not In Use";
+	},
+
+	getSignalStatusState(sSignalId: string, aFlows: EngagementFlow[]): string {
+		if (!aFlows || !sSignalId) {
+			return "None";
+		}
+		const bInUse = aFlows.some((f) => f.signalId === sSignalId);
 		return bInUse ? "Success" : "None";
 	},
 

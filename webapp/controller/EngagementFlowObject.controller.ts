@@ -26,11 +26,24 @@ interface Message {
 	personalizationTokens: string[];
 }
 
+interface Signal {
+	signalId: string;
+	signalName: string;
+	signalType: string;
+	lineOfBusiness: string;
+	description: string;
+	flowEligibility: string;
+	createdBy: string;
+	createdOn: string;
+}
+
 interface EngagementFlow {
 	flowId: string;
 	flowName: string;
 	messageId: string;
 	messageName: string;
+	signalId: string;
+	signalName: string;
 	lineOfBusiness: string;
 	createdOn: string;
 	createdBy: string;
@@ -51,13 +64,16 @@ export default class EngagementFlowObject extends BaseController {
 			flowName: "",
 			lineOfBusiness: "",
 			messageId: "",
+			signalId: "",
 			status: "Inactive",
-			selectedMessage: null
+			selectedMessage: null,
+			selectedSignal: null
 		});
 		this.getView().setModel(oEditModel, "editModel");
 
 		this.getRouter().getRoute("engagementFlowCreate").attachPatternMatched(this.onCreateMatched, this);
 		this.getRouter().getRoute("engagementFlowCreateFromMessage").attachPatternMatched(this.onCreateFromMessageMatched, this);
+		this.getRouter().getRoute("engagementFlowCreateFromSignal").attachPatternMatched(this.onCreateFromSignalMatched, this);
 		this.getRouter().getRoute("engagementFlowEdit").attachPatternMatched(this.onEditMatched, this);
 	}
 
@@ -70,10 +86,13 @@ export default class EngagementFlowObject extends BaseController {
 			flowName: "",
 			lineOfBusiness: "",
 			messageId: "",
+			signalId: "",
 			status: "Inactive",
-			selectedMessage: null
+			selectedMessage: null,
+			selectedSignal: null
 		});
 		this.filterEligibleMessages();
+		this.filterEligibleSignals();
 	}
 
 	private onCreateFromMessageMatched(oEvent: Event): void {
@@ -86,13 +105,45 @@ export default class EngagementFlowObject extends BaseController {
 			flowName: "",
 			lineOfBusiness: "",
 			messageId: sMessageId,
+			signalId: "",
 			status: "Inactive",
-			selectedMessage: null
+			selectedMessage: null,
+			selectedSignal: null
 		});
 		this.filterEligibleMessages();
+		this.filterEligibleSignals();
 		// After data is potentially loaded, select the message
 		setTimeout(() => {
 			this.selectMessageById(sMessageId);
+		}, 100);
+	}
+
+	private onCreateFromSignalMatched(oEvent: Event): void {
+		const sSignalId = (oEvent.getParameter("arguments") as { signalId: string }).signalId;
+		const oEditModel = this.getView().getModel("editModel") as JSONModel;
+
+		// Look up signal to pre-fill LOB
+		const oDataModel = this.getView().getModel("data") as JSONModel;
+		const aSignals = oDataModel.getProperty("/signals") as Signal[];
+		const oSignal = aSignals.find((s) => s.signalId === sSignalId);
+		const sLoB = oSignal?.lineOfBusiness || "";
+
+		oEditModel.setData({
+			mode: "create",
+			pageTitle: "Create Engagement Flow",
+			flowId: "",
+			flowName: "",
+			lineOfBusiness: sLoB,
+			messageId: "",
+			signalId: sSignalId,
+			status: "Inactive",
+			selectedMessage: null,
+			selectedSignal: null
+		});
+		this.filterEligibleMessages();
+		this.filterEligibleSignals();
+		setTimeout(() => {
+			this.selectSignalById(sSignalId);
 		}, 100);
 	}
 
@@ -115,11 +166,17 @@ export default class EngagementFlowObject extends BaseController {
 			flowName: oFlow.flowName,
 			lineOfBusiness: oFlow.lineOfBusiness,
 			messageId: oFlow.messageId,
+			signalId: oFlow.signalId || "",
 			status: oFlow.status,
-			selectedMessage: null
+			selectedMessage: null,
+			selectedSignal: null
 		});
 		this.filterEligibleMessages();
+		this.filterEligibleSignals();
 		this.selectMessageById(oFlow.messageId);
+		if (oFlow.signalId) {
+			this.selectSignalById(oFlow.signalId);
+		}
 	}
 
 	private filterEligibleMessages(): void {
@@ -131,6 +188,24 @@ export default class EngagementFlowObject extends BaseController {
 				new Filter("flowEligibility", FilterOperator.EQ, "Eligible")
 			]);
 		}
+	}
+
+	private filterEligibleSignals(): void {
+		const oSelect = this.byId("signalSelect") as Select;
+		if (!oSelect) return;
+		const oBinding = oSelect.getBinding("items");
+		if (!oBinding) return;
+
+		const oEditModel = this.getView().getModel("editModel") as JSONModel;
+		const sLoB = oEditModel.getProperty("/lineOfBusiness") as string;
+
+		const aFilters: Filter[] = [
+			new Filter("flowEligibility", FilterOperator.EQ, "Eligible")
+		];
+		if (sLoB) {
+			aFilters.push(new Filter("lineOfBusiness", FilterOperator.EQ, sLoB));
+		}
+		oBinding.filter(aFilters);
 	}
 
 	private selectMessageById(sMessageId: string): void {
@@ -147,6 +222,19 @@ export default class EngagementFlowObject extends BaseController {
 		}
 	}
 
+	private selectSignalById(sSignalId: string): void {
+		if (!sSignalId) return;
+		const oDataModel = this.getView().getModel("data") as JSONModel;
+		const aSignals = oDataModel.getProperty("/signals") as Signal[];
+		const oSignal = aSignals.find((s) => s.signalId === sSignalId);
+
+		if (oSignal) {
+			const oEditModel = this.getView().getModel("editModel") as JSONModel;
+			oEditModel.setProperty("/signalId", sSignalId);
+			oEditModel.setProperty("/selectedSignal", { ...oSignal });
+		}
+	}
+
 	public onMessageChange(oEvent: Event): void {
 		const oSelect = oEvent.getSource() as Select;
 		const sKey = oSelect.getSelectedKey();
@@ -160,6 +248,40 @@ export default class EngagementFlowObject extends BaseController {
 		}
 
 		this.selectMessageById(sKey);
+	}
+
+	public onSignalChange(oEvent: Event): void {
+		const oSelect = oEvent.getSource() as Select;
+		const sKey = oSelect.getSelectedKey();
+		const oEditModel = this.getView().getModel("editModel") as JSONModel;
+
+		if (!sKey) {
+			oEditModel.setProperty("/signalId", "");
+			oEditModel.setProperty("/selectedSignal", null);
+			return;
+		}
+
+		this.selectSignalById(sKey);
+	}
+
+	public onLoBChange(): void {
+		const oEditModel = this.getView().getModel("editModel") as JSONModel;
+		const sLoB = oEditModel.getProperty("/lineOfBusiness") as string;
+
+		// Re-filter signals for the new LOB
+		this.filterEligibleSignals();
+
+		// Clear signal if it doesn't match the new LOB
+		const sSignalId = oEditModel.getProperty("/signalId") as string;
+		if (sSignalId) {
+			const oDataModel = this.getView().getModel("data") as JSONModel;
+			const aSignals = oDataModel.getProperty("/signals") as Signal[];
+			const oSignal = aSignals.find((s) => s.signalId === sSignalId);
+			if (oSignal && sLoB && oSignal.lineOfBusiness !== sLoB) {
+				oEditModel.setProperty("/signalId", "");
+				oEditModel.setProperty("/selectedSignal", null);
+			}
+		}
 	}
 
 	private renderTokenTags(aTokens: string[]): void {
@@ -227,6 +349,7 @@ export default class EngagementFlowObject extends BaseController {
 		const sFlowName = (oEditModel.getProperty("/flowName") as string || "").trim();
 		const sLoB = oEditModel.getProperty("/lineOfBusiness") as string;
 		const sMessageId = oEditModel.getProperty("/messageId") as string;
+		const sSignalId = oEditModel.getProperty("/signalId") as string || "";
 
 		if (!sFlowName || !sLoB || !sMessageId) {
 			MessageBox.warning("Please fill in all required fields: Flow Name, Line of Business, and Message.");
@@ -237,6 +360,8 @@ export default class EngagementFlowObject extends BaseController {
 		const aFlows = oDataModel.getProperty("/engagementFlows") as EngagementFlow[];
 		const aMessages = oDataModel.getProperty("/messages") as Message[];
 		const oMessage = aMessages.find((m) => m.messageId === sMessageId);
+		const aSignals = oDataModel.getProperty("/signals") as Signal[];
+		const oSignal = sSignalId ? aSignals.find((s) => s.signalId === sSignalId) : null;
 		const sMode = oEditModel.getProperty("/mode") as string;
 
 		if (sMode === "create") {
@@ -246,6 +371,8 @@ export default class EngagementFlowObject extends BaseController {
 				flowName: sFlowName,
 				messageId: sMessageId,
 				messageName: oMessage?.messageName || "",
+				signalId: sSignalId,
+				signalName: oSignal?.signalName || "",
 				lineOfBusiness: sLoB,
 				createdOn: new Date().toISOString().split("T")[0],
 				createdBy: "John Doe",
@@ -262,6 +389,8 @@ export default class EngagementFlowObject extends BaseController {
 				aFlows[iIndex].lineOfBusiness = sLoB;
 				aFlows[iIndex].messageId = sMessageId;
 				aFlows[iIndex].messageName = oMessage?.messageName || "";
+				aFlows[iIndex].signalId = sSignalId;
+				aFlows[iIndex].signalName = oSignal?.signalName || "";
 				oDataModel.setProperty("/engagementFlows", aFlows);
 				MessageToast.show(`Engagement Flow "${sFlowName}" updated.`);
 			}

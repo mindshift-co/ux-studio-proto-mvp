@@ -101,6 +101,11 @@
 					"target": "engagementFlowObject"
 				},
 				{
+					"pattern": "engagement-flows/create-from-signal/{signalId}",
+					"name": "engagementFlowCreateFromSignal",
+					"target": "engagementFlowObject"
+				},
+				{
 					"pattern": "engagement-flows/{flowId}/edit",
 					"name": "engagementFlowEdit",
 					"target": "engagementFlowObject"
@@ -109,6 +114,11 @@
 					"pattern": "library/messages",
 					"name": "messages",
 					"target": "messages"
+				},
+				{
+					"pattern": "library/signals",
+					"name": "signals",
+					"target": "signals"
 				}
 			],
 			"targets": {
@@ -127,6 +137,10 @@
 				"messages": {
 					"id": "messages",
 					"name": "Messages"
+				},
+				"signals": {
+					"id": "signals",
+					"name": "Signals"
 				}
 			}
 		}

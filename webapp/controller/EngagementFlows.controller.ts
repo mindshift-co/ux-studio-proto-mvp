@@ -15,6 +15,8 @@ interface EngagementFlow {
 	flowName: string;
 	messageId: string;
 	messageName: string;
+	signalId: string;
+	signalName: string;
 	lineOfBusiness: string;
 	createdOn: string;
 	createdBy: string;

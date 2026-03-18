@@ -49,6 +49,7 @@
 													id="lobSelect"
 													selectedKey="{editModel>/lineOfBusiness}"
 													forceSelection="false"
+													change=".onLoBChange"
 													required="true">
 													<core:Item key="" text="{i18n>efLabelLoBPlaceholder}" />
 													<core:Item key="Sales Cloud" text="Sales Cloud" />
@@ -67,6 +68,20 @@
 														templateShareable: false
 													}">
 													<core:Item key="{data>messageId}" text="{data>messageName}" />
+												</Select>
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelSignal}">
+												<Select
+													id="signalSelect"
+													selectedKey="{editModel>/signalId}"
+													forceSelection="false"
+													change=".onSignalChange"
+													items="{
+														path: 'data>/signals',
+														sorter: { path: 'signalName' },
+														templateShareable: false
+													}">
+													<core:Item key="{data>signalId}" text="{data>signalName}" />
 												</Select>
 											</form:FormElement>
 										</form:formElements>
@@ -138,6 +153,43 @@
 								<Label text="{i18n>efLabelTokens}" class="sapUiSmallMarginBottom" />
 								<HBox wrap="Wrap" id="tokenContainer" />
 							</VBox>
+						</uxap:blocks>
+					</uxap:ObjectPageSubSection>
+				</uxap:subSections>
+			</uxap:ObjectPageSection>
+		<uxap:ObjectPageSection
+				title="{i18n>efSectionSignal}"
+				titleUppercase="false"
+				visible="{= ${editModel>/signalId} !== '' }">
+				<uxap:subSections>
+					<uxap:ObjectPageSubSection>
+						<uxap:blocks>
+							<form:Form editable="false">
+								<form:layout>
+									<form:ColumnLayout
+										columnsM="2"
+										columnsL="3"
+										columnsXL="4" />
+								</form:layout>
+								<form:formContainers>
+									<form:FormContainer>
+										<form:formElements>
+											<form:FormElement label="{i18n>efLabelSignalName}">
+												<Text text="{editModel>/selectedSignal/signalName}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelSignalType}">
+												<Text text="{editModel>/selectedSignal/signalType}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelSignalLoB}">
+												<Text text="{editModel>/selectedSignal/lineOfBusiness}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelSignalDescription}">
+												<Text text="{editModel>/selectedSignal/description}" />
+											</form:FormElement>
+										</form:formElements>
+									</form:FormContainer>
+								</form:formContainers>
+							</form:Form>
 						</uxap:blocks>
 					</uxap:ObjectPageSubSection>
 				</uxap:subSections>

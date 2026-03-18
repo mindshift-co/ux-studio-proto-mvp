@@ -25,6 +25,24 @@
 ## Engagement Flow
 
 - Activating / deactivating a flow: The user can activate/deactivate a flow, which allows the flow to be used in the selected Line of Business or not
+- An Engagement Flow can optionally have a Signal attached to it
+  - Signals are filtered by LOB — only signals matching the flow's Line of Business are available for selection
+  - When changing LOB, the signal selection is re-filtered; a previously selected signal is cleared if it doesn't match the new LOB
+
+## Signal
+
+- A signal is a behavioral trigger/event captured from SAP systems (e.g., quote accepted, case opened, form submitted)
+- Signals are scoped to a Line of Business (Sales Cloud or Services Cloud)
+- Signal meta information:
+  - Signal Name
+  - Signal Type (e.g., Behavioral)
+  - Line of Business
+  - Description
+  - Created By
+  - Created On
+- Signals can be marked as eligible or not eligible to be used in Engagement Flows
+  - Once marked eligible, the user can select a signal from the Engagement Flow creation/edit flow
+  - Eligible signals can be marked back as not eligible
 
 # Patterns
 
@@ -49,6 +67,8 @@
 - Contradictory actions must be disabled based on the current state of the selected item:
   - Eligible messages: “Mark As Eligible” disabled, “Mark As Not Eligible” and “Create Engagement Flow” enabled
   - Not Eligible messages: “Mark As Not Eligible” disabled, “Mark As Eligible” enabled, “Create Engagement Flow” disabled
+  - Eligible signals: “Mark As Eligible” disabled, “Mark As Not Eligible” and “Create Engagement Flow” enabled
+  - Not Eligible signals: “Mark As Not Eligible” disabled, “Mark As Eligible” enabled, “Create Engagement Flow” disabled
   - Active flows: “Activate” disabled, “Deactivate” enabled
   - Inactive flows: “Deactivate” disabled, “Activate” enabled
 
@@ -58,6 +78,7 @@
 - Engagement Flows
 - Library
   - Messages
+  - Signals
 
 # Dashboard
 
@@ -67,14 +88,15 @@
   - Inactive Flows (count / total)
   - Messages In Use (count / total)
   - Eligible Messages (count / total)
-- Recent Activity feed: 5 most recent items (flows + messages merged, sorted by date) showing creator, action, and timestamp
-- Active Engagement Flows table (filtered to Active status only)
+  - Eligible Signals (count / total)
+- Recent Activity feed: 5 most recent items (flows + messages + signals merged, sorted by date) showing creator, action, and timestamp
+- Active Engagement Flows table (filtered to Active status only) — includes Signal Name column
 - User can deactivate active flows directly from the dashboard
 
 # Engagement Flows
 
 - Engagement Flows in table
-- Table must have a filter bar. Columns: Engagement Flow Name, Message Name, Line of Business, Created On, Created By, Status
+- Table must have a filter bar. Columns: Engagement Flow Name, Message Name, Signal Name, Line of Business, Created On, Created By, Status
   - Filter controls: Name search, Line of Business select, Status select
   - Status values: Inactive, Active
   - Line of Business values: Sales Cloud, Services Cloud
@@ -98,6 +120,8 @@
     - Button to open the HTML render of the message
     - Display meta information
     - Display personalization tokens
+  - Optionally select a signal (only Eligible signals matching the selected LOB are shown)
+  - Once a signal is selected, display signal details (name, type, LOB, description)
 
 ### Edit Engagement Flow
 
@@ -106,6 +130,7 @@
   - Engagement Flow name
   - Change Line of Business
   - Change selected message
+  - Change or remove selected signal
 - Footer actions: Save, Activate/Deactivate (context-dependent), Cancel
 
 ### Remove Engagement Flow
@@ -134,3 +159,17 @@
 - Mark As Eligible — marks a not-eligible message as eligible for engagement flows
 - Mark As Not Eligible — marks an eligible message as not eligible for engagement flows
 - Create Engagement Flow from message — navigates to Engagement Flow creation with the message pre-selected (only available for Eligible messages)
+
+## Signals
+
+* Signals in table
+* Columns: Signal Name, Line of Business, Created On, Created By, Status, Flow Eligibility
+  * Filter controls: Name search, Line of Business select, Flow Eligibility select, Status select
+  * Status values: In Use, Not In Use (computed — "In Use" if signal is referenced by any Engagement Flow)
+  * Flow Eligibility values: Eligible, Not Eligible
+
+### Signal Actions
+
+- Mark As Eligible — marks a not-eligible signal as eligible for engagement flows
+- Mark As Not Eligible — marks an eligible signal as not eligible for engagement flows
+- Create Engagement Flow from signal — navigates to Engagement Flow creation with the signal pre-selected and LOB auto-filled (only available for Eligible signals)

@@ -1,0 +1,141 @@
+<mvc:View
+	controllerName="com.sap.orchestrationstudio.controller.Signals"
+	xmlns="sap.m"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:f="sap.f"
+	xmlns:core="sap.ui.core"
+	core:require="{
+		formatter: 'com/sap/orchestrationstudio/model/formatter'
+	}">
+
+	<f:DynamicPage id="signalsPage" headerExpanded="true" toggleHeaderOnTitleClick="true">
+		<f:title>
+			<f:DynamicPageTitle>
+				<f:heading>
+					<Title text="{i18n>sigTitle}" />
+				</f:heading>
+			</f:DynamicPageTitle>
+		</f:title>
+		<f:header>
+			<f:DynamicPageHeader pinnable="true">
+				<HBox wrap="Wrap" class="sapUiSmallMarginBottom">
+					<VBox class="sapUiSmallMarginEnd">
+						<Label text="{i18n>sigFilterName}" />
+						<SearchField
+							id="sigSearchField"
+							width="16rem"
+							search=".onFilter"
+							liveChange=".onFilter" />
+					</VBox>
+					<VBox class="sapUiSmallMarginEnd">
+						<Label text="{i18n>sigFilterLoB}" />
+						<Select id="sigLoBFilter" change=".onFilter" width="12rem">
+							<core:Item key="" text="{i18n>sigFilterAll}" />
+							<core:Item key="Sales Cloud" text="Sales Cloud" />
+							<core:Item key="Services Cloud" text="Services Cloud" />
+						</Select>
+					</VBox>
+					<VBox class="sapUiSmallMarginEnd">
+						<Label text="{i18n>sigFilterEligibility}" />
+						<Select id="sigEligibilityFilter" change=".onFilter" width="12rem">
+							<core:Item key="" text="{i18n>sigFilterAll}" />
+							<core:Item key="Eligible" text="Eligible" />
+							<core:Item key="Not Eligible" text="Not Eligible" />
+						</Select>
+					</VBox>
+					<VBox>
+						<Label text="{i18n>sigFilterStatus}" />
+						<Select id="sigStatusFilter" change=".onFilter" width="10rem">
+							<core:Item key="" text="{i18n>sigFilterAll}" />
+							<core:Item key="In Use" text="In Use" />
+							<core:Item key="Not In Use" text="Not In Use" />
+						</Select>
+					</VBox>
+				</HBox>
+			</f:DynamicPageHeader>
+		</f:header>
+		<f:content>
+			<Table
+				id="signalsTable"
+				items="{
+					path: 'data>/signals',
+					sorter: { path: 'createdOn', descending: true }
+				}"
+				mode="SingleSelectLeft"
+				selectionChange=".onSelectionChange"
+				noDataText="{i18n>sigNoData}">
+				<headerToolbar>
+					<OverflowToolbar>
+						<ToolbarSpacer />
+						<Button
+							id="btnSigMarkEligible"
+							text="{i18n>sigMarkEligible}"
+							icon="sap-icon://accept"
+							enabled="false"
+							press=".onMarkEligible" />
+						<Button
+							id="btnSigMarkNotEligible"
+							text="{i18n>sigMarkNotEligible}"
+							icon="sap-icon://decline"
+							enabled="false"
+							press=".onMarkNotEligible" />
+						<Button
+							id="btnSigCreateEF"
+							text="{i18n>sigCreateEF}"
+							icon="sap-icon://create"
+							type="Emphasized"
+							enabled="false"
+							press=".onCreateEF" />
+					</OverflowToolbar>
+				</headerToolbar>
+				<columns>
+					<Column>
+						<Text text="{i18n>sigColName}" />
+					</Column>
+					<Column>
+						<Text text="{i18n>sigColLoB}" />
+					</Column>
+					<Column>
+						<Text text="{i18n>sigColCreatedOn}" />
+					</Column>
+					<Column>
+						<Text text="{i18n>sigColCreatedBy}" />
+					</Column>
+					<Column>
+						<Text text="{i18n>sigColStatus}" />
+					</Column>
+					<Column>
+						<Text text="{i18n>sigColEligibility}" />
+					</Column>
+				</columns>
+				<items>
+					<ColumnListItem>
+						<Text text="{data>signalName}" />
+						<Text text="{data>lineOfBusiness}" />
+						<Text text="{
+							path: 'data>createdOn',
+							formatter: 'formatter.formatDate'
+						}" />
+						<Text text="{data>createdBy}" />
+						<ObjectStatus
+							text="{
+								parts: ['data>signalId', 'data>/engagementFlows'],
+								formatter: 'formatter.getSignalStatus'
+							}"
+							state="{
+								parts: ['data>signalId', 'data>/engagementFlows'],
+								formatter: 'formatter.getSignalStatusState'
+							}" />
+						<ObjectStatus
+							text="{data>flowEligibility}"
+							state="{
+								path: 'data>flowEligibility',
+								formatter: 'formatter.formatEligibilityState'
+							}" />
+					</ColumnListItem>
+				</items>
+			</Table>
+		</f:content>
+	</f:DynamicPage>
+
+</mvc:View>

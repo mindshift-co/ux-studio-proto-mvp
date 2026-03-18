@@ -35,6 +35,7 @@
 					<tnt:NavigationListItem text="{i18n>navEngagementFlows}" icon="sap-icon://process" key="engagementFlows" />
 					<tnt:NavigationListItem text="{i18n>navLibrary}" icon="sap-icon://folder" key="library" expanded="true">
 						<tnt:NavigationListItem text="{i18n>navMessages}" key="messages" />
+						<tnt:NavigationListItem text="{i18n>navSignals}" key="signals" />
 					</tnt:NavigationListItem>
 				</tnt:NavigationList>
 			</tnt:SideNavigation>

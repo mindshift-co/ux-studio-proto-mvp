@@ -21,8 +21,10 @@ export default class App extends BaseController {
 		oRouter.getRoute("engagementFlows").attachPatternMatched(() => this.onRouteMatched("engagementFlows"), this);
 		oRouter.getRoute("engagementFlowCreate").attachPatternMatched(() => this.onRouteMatched("engagementFlows"), this);
 		oRouter.getRoute("engagementFlowCreateFromMessage").attachPatternMatched(() => this.onRouteMatched("engagementFlows"), this);
+		oRouter.getRoute("engagementFlowCreateFromSignal").attachPatternMatched(() => this.onRouteMatched("engagementFlows"), this);
 		oRouter.getRoute("engagementFlowEdit").attachPatternMatched(() => this.onRouteMatched("engagementFlows"), this);
 		oRouter.getRoute("messages").attachPatternMatched(() => this.onRouteMatched("messages"), this);
+		oRouter.getRoute("signals").attachPatternMatched(() => this.onRouteMatched("signals"), this);
 	}
 
 	private onRouteMatched(sKey: string): void {
@@ -47,6 +49,9 @@ export default class App extends BaseController {
 				break;
 			case "messages":
 				this.getRouter().navTo("messages");
+				break;
+			case "signals":
+				this.getRouter().navTo("signals");
 				break;
 			default:
 				break;

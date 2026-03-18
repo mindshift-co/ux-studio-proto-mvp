@@ -18,6 +18,8 @@ interface FlowData {
 	flowName: string;
 	messageId: string;
 	messageName: string;
+	signalId: string;
+	signalName: string;
 	lineOfBusiness: string;
 	createdOn: string;
 	createdBy: string;
@@ -31,6 +33,17 @@ interface MessageData {
 	createdOn: string;
 	createdBy: string;
 	flowEligibility: string;
+}
+
+interface SignalData {
+	signalId: string;
+	signalName: string;
+	signalType: string;
+	lineOfBusiness: string;
+	description: string;
+	flowEligibility: string;
+	createdBy: string;
+	createdOn: string;
 }
 
 interface ActivityItem {
@@ -55,6 +68,8 @@ export default class Dashboard extends BaseController {
 			messagesInUse: 0,
 			eligibleMessages: 0,
 			totalMessages: 0,
+			eligibleSignals: 0,
+			totalSignals: 0,
 			recentActivity: [] as ActivityItem[]
 		});
 		this.getView().setModel(oDashboardModel, "dashboardModel");
@@ -84,6 +99,7 @@ export default class Dashboard extends BaseController {
 		const oDataModel = this.getView().getModel("data") as JSONModel;
 		const aFlows = (oDataModel.getProperty("/engagementFlows") || []) as FlowData[];
 		const aMessages = (oDataModel.getProperty("/messages") || []) as MessageData[];
+		const aSignals = (oDataModel.getProperty("/signals") || []) as SignalData[];
 
 		const iActiveFlows = aFlows.filter((f) => f.status === "Active").length;
 		const iInactiveFlows = aFlows.filter((f) => f.status === "Inactive").length;
@@ -93,6 +109,9 @@ export default class Dashboard extends BaseController {
 		const iMessagesInUse = aMessages.filter((m) => aFlowMessageIds.has(m.messageId)).length;
 		const iEligibleMessages = aMessages.filter((m) => m.flowEligibility === "Eligible").length;
 		const iTotalMessages = aMessages.length;
+
+		const iEligibleSignals = aSignals.filter((s) => s.flowEligibility === "Eligible").length;
+		const iTotalSignals = aSignals.length;
 
 		// Build recent activity list
 		const aFlowActivities: ActivityItem[] = aFlows.map((f) => ({
@@ -111,8 +130,17 @@ export default class Dashboard extends BaseController {
 			sortDate: m.createdOn
 		}));
 
+		const aSignalActivities: ActivityItem[] = aSignals.map((s) => ({
+			icon: "sap-icon://alert",
+			sender: s.createdBy,
+			text: `Created signal "${s.signalName}" (${s.lineOfBusiness})`,
+			timestamp: this.formatter.formatDate(s.createdOn),
+			sortDate: s.createdOn
+		}));
+
 		const aRecentActivity = aFlowActivities
 			.concat(aMessageActivities)
+			.concat(aSignalActivities)
 			.sort((a, b) => b.sortDate.localeCompare(a.sortDate))
 			.slice(0, 5);
 
@@ -124,6 +152,8 @@ export default class Dashboard extends BaseController {
 			messagesInUse: iMessagesInUse,
 			eligibleMessages: iEligibleMessages,
 			totalMessages: iTotalMessages,
+			eligibleSignals: iEligibleSignals,
+			totalSignals: iTotalSignals,
 			recentActivity: aRecentActivity
 		});
 	}
