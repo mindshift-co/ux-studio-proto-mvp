@@ -21,6 +21,7 @@ interface EngagementFlow {
 	createdOn: string;
 	createdBy: string;
 	status: string;
+	inUse: boolean;
 }
 
 /**

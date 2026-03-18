@@ -48,6 +48,7 @@ interface EngagementFlow {
 	createdOn: string;
 	createdBy: string;
 	status: string;
+	inUse: boolean;
 }
 
 /**
@@ -376,7 +377,8 @@ export default class EngagementFlowObject extends BaseController {
 				lineOfBusiness: sLoB,
 				createdOn: new Date().toISOString().split("T")[0],
 				createdBy: "John Doe",
-				status: "Inactive"
+				status: "Inactive",
+				inUse: false
 			};
 			aFlows.push(oNewFlow);
 			oDataModel.setProperty("/engagementFlows", aFlows);

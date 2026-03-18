@@ -9,7 +9,8 @@
 		"lineOfBusiness": "Sales Cloud",
 		"createdOn": "2025-11-20",
 		"createdBy": "Sarah Chen",
-		"status": "Active"
+		"status": "Active",
+		"inUse": true
 	},
 	{
 		"flowId": "EF002",
@@ -21,7 +22,8 @@
 		"lineOfBusiness": "Sales Cloud",
 		"createdOn": "2025-11-21",
 		"createdBy": "Sarah Chen",
-		"status": "Active"
+		"status": "Active",
+		"inUse": true
 	},
 	{
 		"flowId": "EF003",
@@ -33,7 +35,8 @@
 		"lineOfBusiness": "Services Cloud",
 		"createdOn": "2025-12-02",
 		"createdBy": "Marcus Weber",
-		"status": "Active"
+		"status": "Active",
+		"inUse": true
 	},
 	{
 		"flowId": "EF004",
@@ -45,7 +48,8 @@
 		"lineOfBusiness": "Sales Cloud",
 		"createdOn": "2025-12-06",
 		"createdBy": "Lisa Park",
-		"status": "Active"
+		"status": "Active",
+		"inUse": false
 	},
 	{
 		"flowId": "EF005",
@@ -57,7 +61,8 @@
 		"lineOfBusiness": "Services Cloud",
 		"createdOn": "2025-12-11",
 		"createdBy": "James Morton",
-		"status": "Active"
+		"status": "Active",
+		"inUse": true
 	},
 	{
 		"flowId": "EF006",
@@ -69,7 +74,8 @@
 		"lineOfBusiness": "Sales Cloud",
 		"createdOn": "2025-11-25",
 		"createdBy": "Sarah Chen",
-		"status": "Active"
+		"status": "Active",
+		"inUse": false
 	},
 	{
 		"flowId": "EF007",
@@ -81,7 +87,8 @@
 		"lineOfBusiness": "Services Cloud",
 		"createdOn": "2025-12-13",
 		"createdBy": "Marcus Weber",
-		"status": "Inactive"
+		"status": "Inactive",
+		"inUse": false
 	},
 	{
 		"flowId": "EF008",
@@ -93,7 +100,8 @@
 		"lineOfBusiness": "Sales Cloud",
 		"createdOn": "2025-12-15",
 		"createdBy": "Lisa Park",
-		"status": "Inactive"
+		"status": "Inactive",
+		"inUse": false
 	},
 	{
 		"flowId": "EF009",
@@ -105,7 +113,8 @@
 		"lineOfBusiness": "Services Cloud",
 		"createdOn": "2025-12-16",
 		"createdBy": "Lisa Park",
-		"status": "Inactive"
+		"status": "Inactive",
+		"inUse": false
 	},
 	{
 		"flowId": "EF010",
@@ -117,6 +126,7 @@
 		"lineOfBusiness": "Services Cloud",
 		"createdOn": "2025-12-20",
 		"createdBy": "James Morton",
-		"status": "Inactive"
+		"status": "Inactive",
+		"inUse": false
 	}
 ]

@@ -111,6 +111,7 @@ interface EngagementFlow {
   createdOn: string;        // YYYY-MM-DD
   createdBy: string;
   status: "Active" | "Inactive";
+  inUse: boolean;           // whether the flow is being used in the corresponding LoB
 }
 
 interface Signal {
@@ -196,7 +197,7 @@ Router target aggregation: `sap.m.App#appContent` inside `sap.tnt.ToolPage`
 ## Dummy Data
 
 - **12 messages:** 8 Eligible, 4 Not Eligible; 7 In Use, 5 Not In Use; Languages: EN/DE/FR/ES
-- **10 flows:** 6 Active, 4 Inactive; 5 Sales Cloud, 5 Services Cloud; 5 with signals, 5 without
+- **10 flows:** 6 Active, 4 Inactive; 5 Sales Cloud, 5 Services Cloud; 5 with signals, 5 without; 4 In Use, 6 Not In Use
 - **10 signals:** 8 Eligible, 2 Not Eligible; 6 Sales Cloud, 4 Services Cloud
 - **12 HTML email templates** with realistic Nexora-branded content
 - Fictional company **"Nexora"** for all email branding (not SAP)

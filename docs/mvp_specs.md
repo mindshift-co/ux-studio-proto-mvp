@@ -96,7 +96,8 @@
 # Engagement Flows
 
 - Engagement Flows in table
-- Table must have a filter bar. Columns: Engagement Flow Name, Message Name, Signal Name, Line of Business, Created On, Created By, Status
+- Table must have a filter bar. Columns: Engagement Flow Name, Message Name, Signal Name, Line of Business, Status, In Use, Created On, Created By
+  - In Use column: boolean checkmark (`sap.ui.core.Icon` with `sap-icon://accept`) — indicates whether the flow is being used in the corresponding LoB. Empty when not in use.
   - Filter controls: Name search, Line of Business select, Status select
   - Status values: Inactive, Active
   - Line of Business values: Sales Cloud, Services Cloud

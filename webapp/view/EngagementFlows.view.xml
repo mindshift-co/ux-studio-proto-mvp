@@ -79,14 +79,17 @@
 					<Column>
 						<Text text="{i18n>efColLoB}" />
 					</Column>
+					<Column width="6rem">
+						<Text text="{i18n>efColStatus}" />
+					</Column>
+					<Column hAlign="Center" width="5rem">
+						<Text text="{i18n>efColInUse}" />
+					</Column>
 					<Column>
 						<Text text="{i18n>efColCreatedOn}" />
 					</Column>
 					<Column>
 						<Text text="{i18n>efColCreatedBy}" />
-					</Column>
-					<Column>
-						<Text text="{i18n>efColStatus}" />
 					</Column>
 				</columns>
 				<items>
@@ -95,17 +98,20 @@
 						<Text text="{data>messageName}" />
 						<Text text="{data>signalName}" />
 						<Text text="{data>lineOfBusiness}" />
-						<Text text="{
-							path: 'data>createdOn',
-							formatter: 'formatter.formatDate'
-						}" />
-						<Text text="{data>createdBy}" />
 						<ObjectStatus
 							text="{data>status}"
 							state="{
 								path: 'data>status',
 								formatter: 'formatter.formatFlowStatusState'
 							}" />
+						<core:Icon
+							src="sap-icon://accept"
+							visible="{data>inUse}" />
+						<Text text="{
+							path: 'data>createdOn',
+							formatter: 'formatter.formatDate'
+						}" />
+						<Text text="{data>createdBy}" />
 					</ColumnListItem>
 				</items>
 			</Table>
