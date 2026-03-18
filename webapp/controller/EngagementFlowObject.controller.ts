@@ -167,7 +167,7 @@ export default class EngagementFlowObject extends BaseController {
 			flowName: oFlow.flowName,
 			lineOfBusiness: oFlow.lineOfBusiness,
 			messageId: oFlow.messageId,
-			signalId: oFlow.signalId || "",
+			signalId: oFlow.signalId,
 			status: oFlow.status,
 			selectedMessage: null,
 			selectedSignal: null
@@ -175,9 +175,7 @@ export default class EngagementFlowObject extends BaseController {
 		this.filterEligibleMessages();
 		this.filterEligibleSignals();
 		this.selectMessageById(oFlow.messageId);
-		if (oFlow.signalId) {
-			this.selectSignalById(oFlow.signalId);
-		}
+		this.selectSignalById(oFlow.signalId);
 	}
 
 	private filterEligibleMessages(): void {
@@ -352,8 +350,8 @@ export default class EngagementFlowObject extends BaseController {
 		const sMessageId = oEditModel.getProperty("/messageId") as string;
 		const sSignalId = oEditModel.getProperty("/signalId") as string || "";
 
-		if (!sFlowName || !sLoB || !sMessageId) {
-			MessageBox.warning("Please fill in all required fields: Flow Name, Line of Business, and Message.");
+		if (!sFlowName || !sLoB || !sMessageId || !sSignalId) {
+			MessageBox.warning("Please fill in all required fields: Flow Name, Line of Business, Message, and Signal.");
 			return;
 		}
 

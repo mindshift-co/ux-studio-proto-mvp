@@ -79,7 +79,7 @@ studio-mvp/
 
 **Messages** — email campaigns from SAP Engagement Cloud. Have metadata (language, subject, from name/email, preheader, creator, date), may contain personalization tokens, can be rendered as HTML preview, and can be marked as flow-eligible.
 
-**EngagementFlow** — orchestrations that associate a Message and optionally a Signal with a Line of Business (Sales Cloud or Services Cloud). Support CRUD operations and activation/deactivation.
+**EngagementFlow** — orchestrations that associate a Message and a Signal with a Line of Business (Sales Cloud or Services Cloud). Signal is required. Support CRUD operations and activation/deactivation.
 
 **Signals** — behavioral triggers/events captured from SAP systems (e.g., quote accepted, case opened) scoped to a Line of Business. Can be marked as flow-eligible and attached to Engagement Flows.
 
@@ -182,7 +182,8 @@ Router target aggregation: `sap.m.App#appContent` inside `sap.tnt.ToolPage`
 ### Object Page (EF Create/Edit)
 - `sap.uxap.ObjectPageLayout` with three sections: General Info (form), Message Details (read-only), Signal Details (read-only)
 - Message Select is filtered to Eligible messages only
-- Signal Select is filtered to Eligible signals matching the selected LOB
+- Signal Select is required and filtered to Eligible signals matching the selected LOB
+- Signal Select is disabled until a Line of Business is selected
 - Message Details section appears when a message is selected
 - Signal Details section appears when a signal is selected
 - LOB change re-filters signal dropdown and clears mismatched signal
@@ -197,7 +198,7 @@ Router target aggregation: `sap.m.App#appContent` inside `sap.tnt.ToolPage`
 ## Dummy Data
 
 - **12 messages:** 8 Eligible, 4 Not Eligible; 7 In Use, 5 Not In Use; Languages: EN/DE/FR/ES
-- **10 flows:** 6 Active, 4 Inactive; 5 Sales Cloud, 5 Services Cloud; 5 with signals, 5 without; 4 In Use, 6 Not In Use
+- **10 flows:** 6 Active, 4 Inactive; 5 Sales Cloud, 5 Services Cloud; all with signals; 4 In Use, 6 Not In Use
 - **10 signals:** 8 Eligible, 2 Not Eligible; 6 Sales Cloud, 4 Services Cloud
 - **12 HTML email templates** with realistic Nexora-branded content
 - Fictional company **"Nexora"** for all email branding (not SAP)

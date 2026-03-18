@@ -76,6 +76,8 @@
 													selectedKey="{editModel>/signalId}"
 													forceSelection="false"
 													change=".onSignalChange"
+													required="true"
+													enabled="{= ${editModel>/lineOfBusiness} !== '' }"
 													items="{
 														path: 'data>/signals',
 														sorter: { path: 'signalName' },

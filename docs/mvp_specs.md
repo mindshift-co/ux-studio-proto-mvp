@@ -25,7 +25,9 @@
 ## Engagement Flow
 
 - Activating / deactivating a flow: The user can activate/deactivate a flow, which allows the flow to be used in the selected Line of Business or not
-- An Engagement Flow can optionally have a Signal attached to it
+- An Engagement Flow must have a Signal attached to it
+  - Signal selection is required when creating or editing a flow
+  - Signal selection is disabled until a Line of Business is selected
   - Signals are filtered by LOB — only signals matching the flow's Line of Business are available for selection
   - When changing LOB, the signal selection is re-filtered; a previously selected signal is cleared if it doesn't match the new LOB
 
@@ -121,7 +123,7 @@
     - Button to open the HTML render of the message
     - Display meta information
     - Display personalization tokens
-  - Optionally select a signal (only Eligible signals matching the selected LOB are shown)
+  - Select a signal (required — only Eligible signals matching the selected LOB are shown; disabled until LOB is selected)
   - Once a signal is selected, display signal details (name, type, LOB, description)
 
 ### Edit Engagement Flow
