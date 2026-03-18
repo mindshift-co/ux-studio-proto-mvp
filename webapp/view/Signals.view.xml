@@ -95,28 +95,23 @@
 					<Column>
 						<Text text="{i18n>sigColLoB}" />
 					</Column>
+					<Column width="6rem">
+						<Text text="{i18n>sigColStatus}" />
+					</Column>
+					<Column>
+						<Text text="{i18n>sigColEligibility}" />
+					</Column>
 					<Column>
 						<Text text="{i18n>sigColCreatedOn}" />
 					</Column>
 					<Column>
 						<Text text="{i18n>sigColCreatedBy}" />
 					</Column>
-					<Column>
-						<Text text="{i18n>sigColStatus}" />
-					</Column>
-					<Column>
-						<Text text="{i18n>sigColEligibility}" />
-					</Column>
 				</columns>
 				<items>
 					<ColumnListItem>
 						<Text text="{data>signalName}" />
 						<Text text="{data>lineOfBusiness}" />
-						<Text text="{
-							path: 'data>createdOn',
-							formatter: 'formatter.formatDate'
-						}" />
-						<Text text="{data>createdBy}" />
 						<ObjectStatus
 							text="{
 								parts: ['data>signalId', 'data>/engagementFlows'],
@@ -132,6 +127,11 @@
 								path: 'data>flowEligibility',
 								formatter: 'formatter.formatEligibilityState'
 							}" />
+						<Text text="{
+							path: 'data>createdOn',
+							formatter: 'formatter.formatDate'
+						}" />
+						<Text text="{data>createdBy}" />
 					</ColumnListItem>
 				</items>
 			</Table>

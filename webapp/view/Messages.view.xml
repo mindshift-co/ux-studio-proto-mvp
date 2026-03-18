@@ -91,27 +91,26 @@
 					<Column>
 						<Text text="{i18n>msgColName}" />
 					</Column>
+					<Column width="6rem">
+						<Text text="{i18n>msgColLanguage}" />
+					</Column>
+					<Column width="6rem">
+						<Text text="{i18n>msgColStatus}" />
+					</Column>
+					<Column>
+						<Text text="{i18n>msgColEligibility}" />
+					</Column>
 					<Column>
 						<Text text="{i18n>msgColCreatedOn}" />
 					</Column>
 					<Column>
 						<Text text="{i18n>msgColCreatedBy}" />
 					</Column>
-					<Column>
-						<Text text="{i18n>msgColStatus}" />
-					</Column>
-					<Column>
-						<Text text="{i18n>msgColEligibility}" />
-					</Column>
 				</columns>
 				<items>
 					<ColumnListItem>
 						<Text text="{data>messageName}" />
-						<Text text="{
-							path: 'data>createdOn',
-							formatter: 'formatter.formatDate'
-						}" />
-						<Text text="{data>createdBy}" />
+						<Text text="{data>language}" />
 						<ObjectStatus
 							text="{
 								parts: ['data>messageId', 'data>/engagementFlows'],
@@ -127,6 +126,11 @@
 								path: 'data>flowEligibility',
 								formatter: 'formatter.formatEligibilityState'
 							}" />
+						<Text text="{
+							path: 'data>createdOn',
+							formatter: 'formatter.formatDate'
+						}" />
+						<Text text="{data>createdBy}" />
 					</ColumnListItem>
 				</items>
 			</Table>

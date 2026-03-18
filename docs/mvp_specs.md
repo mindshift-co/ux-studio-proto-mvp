@@ -151,7 +151,7 @@
 ## Messages
 
 * Messages in table
-* Columns: Message Name, Created On, Created By, Status, Flow Eligibility
+* Columns: Message Name, Language, Status, Flow Eligibility, Created On, Created By
   * Filter controls: Name search, Status select, Flow Eligibility select
   * Status values: In Use, Not In Use (computed — "In Use" if message is referenced by any Engagement Flow)
   * Flow Eligibility values: Eligible, Not Eligible
@@ -166,7 +166,7 @@
 ## Signals
 
 * Signals in table
-* Columns: Signal Name, Line of Business, Created On, Created By, Status, Flow Eligibility
+* Columns: Signal Name, Line of Business, Status, Flow Eligibility, Created On, Created By
   * Filter controls: Name search, Line of Business select, Flow Eligibility select, Status select
   * Status values: In Use, Not In Use (computed — "In Use" if signal is referenced by any Engagement Flow)
   * Flow Eligibility values: Eligible, Not Eligible

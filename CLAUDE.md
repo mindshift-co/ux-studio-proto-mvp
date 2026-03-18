@@ -178,6 +178,7 @@ Router target aggregation: `sap.m.App#appContent` inside `sap.tnt.ToolPage`
 - `sap.f.DynamicPage` with filter controls in the header (not `sap.ui.comp.FilterBar` — that requires OData metadata)
 - `sap.m.Table` with `SingleSelectLeft` mode
 - Toolbar buttons enable/disable based on selection
+- Column order: identifying columns first, narrow status columns (with fixed `width`) in the middle, metadata (Created On, Created By) at the end
 
 ### Object Page (EF Create/Edit)
 - `sap.uxap.ObjectPageLayout` with three sections: General Info (form), Message Details (read-only), Signal Details (read-only)
