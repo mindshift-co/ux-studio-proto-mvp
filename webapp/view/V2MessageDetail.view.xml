@@ -1,0 +1,120 @@
+<mvc:View
+	controllerName="com.sap.orchestrationstudio.controller.V2MessageDetail"
+	xmlns="sap.m"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:uxap="sap.uxap"
+	xmlns:form="sap.ui.layout.form"
+	xmlns:core="sap.ui.core"
+	core:require="{
+		formatter: 'com/sap/orchestrationstudio/model/formatter'
+	}">
+
+	<uxap:ObjectPageLayout
+		id="v2MsgDetailPage"
+		showTitleInHeaderContent="false"
+		useIconTabBar="false">
+		<uxap:headerTitle>
+			<uxap:ObjectPageDynamicHeaderTitle>
+				<uxap:heading>
+					<HBox alignItems="Center">
+						<Title
+							text="{detailModel>/messageName}"
+							class="sapUiTinyMarginEnd" />
+						<ObjectStatus
+							text="{detailModel>/flowEligibility}"
+							state="{
+								path: 'detailModel>/flowEligibility',
+								formatter: 'formatter.formatEligibilityState'
+							}" />
+					</HBox>
+				</uxap:heading>
+				<uxap:actions>
+					<Button
+						text="{i18n>v2UseInFlow}"
+						icon="sap-icon://create"
+						type="Emphasized"
+						press=".onCreateEF" />
+					<Button
+						text="{i18n>msgMarkEligible}"
+						icon="sap-icon://accept"
+						press=".onMarkEligible"
+						visible="{= ${detailModel>/flowEligibility} === 'Not Eligible'}" />
+					<Button
+						text="{i18n>msgMarkNotEligible}"
+						icon="sap-icon://decline"
+						press=".onMarkNotEligible"
+						visible="{= ${detailModel>/flowEligibility} === 'Eligible'}" />
+					<Button
+						icon="sap-icon://decline"
+						tooltip="{i18n>v2CloseDetail}"
+						press=".onCloseColumn"
+						type="Transparent" />
+				</uxap:actions>
+			</uxap:ObjectPageDynamicHeaderTitle>
+		</uxap:headerTitle>
+
+		<uxap:sections>
+			<uxap:ObjectPageSection title="{i18n>v2MsgDetailSectionInfo}" titleUppercase="false">
+				<uxap:subSections>
+					<uxap:ObjectPageSubSection>
+						<uxap:blocks>
+							<form:Form editable="false">
+								<form:layout>
+									<form:ColumnLayout
+										columnsM="2"
+										columnsL="2"
+										columnsXL="2" />
+								</form:layout>
+								<form:formContainers>
+									<form:FormContainer>
+										<form:formElements>
+											<form:FormElement label="{i18n>msgColLanguage}">
+												<Text text="{detailModel>/language}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelSubjectLine}">
+												<Text text="{detailModel>/subjectLine}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelFromName}">
+												<Text text="{detailModel>/fromName}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelFromEmail}">
+												<Text text="{detailModel>/fromEmail}" />
+											</form:FormElement>
+										</form:formElements>
+									</form:FormContainer>
+									<form:FormContainer>
+										<form:formElements>
+											<form:FormElement label="{i18n>efLabelPreheader}">
+												<Text text="{detailModel>/preheader}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelCreatedBy}">
+												<Text text="{detailModel>/createdBy}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelCreatedOn}">
+												<Text text="{
+													path: 'detailModel>/createdOn',
+													formatter: 'formatter.formatDate'
+												}" />
+											</form:FormElement>
+										</form:formElements>
+									</form:FormContainer>
+								</form:formContainers>
+							</form:Form>
+							<VBox
+								visible="{= !!${detailModel>/personalizationTokens} &amp;&amp; ${detailModel>/personalizationTokens}.length > 0 }">
+								<Label text="{i18n>efLabelTokens}" class="sapUiTinyMarginBottom" />
+								<HBox wrap="Wrap" id="v2MsgDetailTokenContainer" />
+							</VBox>
+							<Button
+								text="{i18n>efPreviewEmail}"
+								icon="sap-icon://email"
+								press=".onPreviewEmail"
+								class="sapUiSmallMarginTop" />
+						</uxap:blocks>
+					</uxap:ObjectPageSubSection>
+				</uxap:subSections>
+			</uxap:ObjectPageSection>
+		</uxap:sections>
+	</uxap:ObjectPageLayout>
+
+</mvc:View>

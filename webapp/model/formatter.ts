@@ -40,6 +40,34 @@ export default {
 		return bInUse ? "Success" : "None";
 	},
 
+	getMessageInUseText(sMessageId: string, aFlows: EngagementFlow[]): string {
+		if (!aFlows || !sMessageId) {
+			return "No";
+		}
+		return aFlows.some((f) => f.messageId === sMessageId) ? "Yes" : "No";
+	},
+
+	getMessageInUseState(sMessageId: string, aFlows: EngagementFlow[]): string {
+		if (!aFlows || !sMessageId) {
+			return "None";
+		}
+		return aFlows.some((f) => f.messageId === sMessageId) ? "Success" : "None";
+	},
+
+	getSignalInUseText(sSignalId: string, aFlows: EngagementFlow[]): string {
+		if (!aFlows || !sSignalId) {
+			return "No";
+		}
+		return aFlows.some((f) => f.signalId === sSignalId) ? "Yes" : "No";
+	},
+
+	getSignalInUseState(sSignalId: string, aFlows: EngagementFlow[]): string {
+		if (!aFlows || !sSignalId) {
+			return "None";
+		}
+		return aFlows.some((f) => f.signalId === sSignalId) ? "Success" : "None";
+	},
+
 	formatFlowStatusState(sStatus: string): string {
 		switch (sStatus) {
 			case "Active":

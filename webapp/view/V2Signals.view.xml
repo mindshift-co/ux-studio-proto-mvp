@@ -2,131 +2,21 @@
 	controllerName="com.sap.orchestrationstudio.controller.V2Signals"
 	xmlns="sap.m"
 	xmlns:mvc="sap.ui.core.mvc"
-	xmlns:f="sap.f"
-	xmlns:core="sap.ui.core"
-	core:require="{
-		formatter: 'com/sap/orchestrationstudio/model/formatter'
-	}">
+	xmlns:f="sap.f">
 
-	<f:DynamicPage id="v2SignalsPage" headerExpanded="true" toggleHeaderOnTitleClick="true">
-		<f:title>
-			<f:DynamicPageTitle>
-				<f:heading>
-					<Title text="{i18n>v2SigTitle}" />
-				</f:heading>
-			</f:DynamicPageTitle>
-		</f:title>
-		<f:header>
-			<f:DynamicPageHeader pinnable="true">
-				<HBox wrap="Wrap" class="sapUiSmallMarginBottom">
-					<VBox class="sapUiSmallMarginEnd">
-						<Label text="{i18n>sigFilterName}" />
-						<SearchField
-							id="v2SigSearchField"
-							width="16rem"
-							search=".onFilter"
-							liveChange=".onFilter" />
-					</VBox>
-					<VBox class="sapUiSmallMarginEnd">
-						<Label text="{i18n>sigFilterLoB}" />
-						<Select id="v2SigLoBFilter" change=".onFilter" width="12rem">
-							<core:Item key="" text="{i18n>sigFilterAll}" />
-							<core:Item key="Sales Cloud" text="Sales Cloud" />
-							<core:Item key="Services Cloud" text="Services Cloud" />
-						</Select>
-					</VBox>
-					<VBox class="sapUiSmallMarginEnd">
-						<Label text="{i18n>sigFilterEligibility}" />
-						<Select id="v2SigEligibilityFilter" change=".onFilter" width="12rem">
-							<core:Item key="" text="{i18n>sigFilterAll}" />
-							<core:Item key="Eligible" text="Eligible" />
-							<core:Item key="Not Eligible" text="Not Eligible" />
-						</Select>
-					</VBox>
-					<VBox>
-						<Label text="{i18n>sigFilterStatus}" />
-						<Select id="v2SigStatusFilter" change=".onFilter" width="10rem">
-							<core:Item key="" text="{i18n>sigFilterAll}" />
-							<core:Item key="In Use" text="In Use" />
-							<core:Item key="Not In Use" text="Not In Use" />
-						</Select>
-					</VBox>
-				</HBox>
-			</f:DynamicPageHeader>
-		</f:header>
-		<f:content>
-			<Table
-				id="v2SignalsTable"
-				items="{
-					path: 'data>/signals',
-					sorter: { path: 'createdOn', descending: true }
-				}"
-				fixedLayout="false"
-				mode="MultiSelect"
-				selectionChange=".onSelectionChange"
-				noDataText="{i18n>sigNoData}">
-				<headerToolbar>
-					<OverflowToolbar>
-						<ToolbarSpacer />
-						<Button id="v2BtnSigMarkEligible" text="{i18n>sigMarkEligible}" icon="sap-icon://accept" enabled="false" press=".onMarkEligible" />
-						<Button id="v2BtnSigMarkNotEligible" text="{i18n>sigMarkNotEligible}" icon="sap-icon://decline" enabled="false" press=".onMarkNotEligible" />
-						<Button id="v2BtnSigCreateEF" text="{i18n>sigCreateEF}" icon="sap-icon://create" type="Emphasized" enabled="false" press=".onCreateEF" />
-					</OverflowToolbar>
-				</headerToolbar>
-				<columns>
-					<Column>
-						<Text text="{i18n>sigColName}" />
-					</Column>
-					<Column minScreenWidth="Small" demandPopin="true">
-						<Text text="{i18n>sigColEventName}" />
-					</Column>
-					<Column minScreenWidth="Medium" demandPopin="true">
-						<Text text="{i18n>sigColLoB}" />
-					</Column>
-					<Column width="7rem">
-						<Text text="{i18n>sigColStatus}" />
-					</Column>
-					<Column minScreenWidth="Medium" demandPopin="true">
-						<Text text="{i18n>sigColEligibility}" />
-					</Column>
-					<Column minScreenWidth="Large" demandPopin="true">
-						<Text text="{i18n>sigColCreatedOn}" />
-					</Column>
-					<Column minScreenWidth="Large" demandPopin="true">
-						<Text text="{i18n>sigColCreatedBy}" />
-					</Column>
-				</columns>
-				<items>
-					<ColumnListItem>
-						<cells>
-							<Text text="{data>signalName}" />
-							<Text text="{data>eventName}" class="osEventName" />
-							<Text text="{data>lineOfBusiness}" />
-							<ObjectStatus
-								text="{
-									parts: ['data>signalId', 'data>/engagementFlows'],
-									formatter: 'formatter.getSignalStatus'
-								}"
-								state="{
-									parts: ['data>signalId', 'data>/engagementFlows'],
-									formatter: 'formatter.getSignalStatusState'
-								}" />
-							<ObjectStatus
-								text="{data>flowEligibility}"
-								state="{
-									path: 'data>flowEligibility',
-									formatter: 'formatter.formatEligibilityState'
-								}" />
-							<Text text="{
-								path: 'data>createdOn',
-								formatter: 'formatter.formatDate'
-							}" />
-							<Text text="{data>createdBy}" />
-						</cells>
-					</ColumnListItem>
-				</items>
-			</Table>
-		</f:content>
-	</f:DynamicPage>
+	<f:FlexibleColumnLayout
+		id="v2SigFclLayout"
+		layout="{v2SigLayoutModel>/layout}">
+		<f:beginColumnPages>
+			<mvc:XMLView
+				id="v2SigListView"
+				viewName="com.sap.orchestrationstudio.view.V2SignalsList" />
+		</f:beginColumnPages>
+		<f:midColumnPages>
+			<mvc:XMLView
+				id="v2SigDetailView"
+				viewName="com.sap.orchestrationstudio.view.V2SignalDetail" />
+		</f:midColumnPages>
+	</f:FlexibleColumnLayout>
 
 </mvc:View>

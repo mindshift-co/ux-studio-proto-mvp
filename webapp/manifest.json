@@ -148,8 +148,18 @@
 					"target": "v2Messages"
 				},
 				{
+					"pattern": "v2/library/messages/{messageId}",
+					"name": "v2MessageDisplay",
+					"target": "v2Messages"
+				},
+				{
 					"pattern": "v2/library/signals",
 					"name": "v2Signals",
+					"target": "v2Signals"
+				},
+				{
+					"pattern": "v2/library/signals/{signalId}",
+					"name": "v2SignalDisplay",
 					"target": "v2Signals"
 				}
 			],

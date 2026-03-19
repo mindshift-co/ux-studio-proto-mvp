@@ -1,0 +1,100 @@
+import BaseController from "./BaseController";
+import JSONModel from "sap/ui/model/json/JSONModel";
+import MessageBox from "sap/m/MessageBox";
+import MessageToast from "sap/m/MessageToast";
+
+interface Signal {
+	signalId: string;
+	signalName: string;
+	signalType: string;
+	eventName: string;
+	lineOfBusiness: string;
+	description: string;
+	flowEligibility: string;
+	createdBy: string;
+	createdOn: string;
+}
+
+/**
+ * @namespace com.sap.orchestrationstudio.controller
+ */
+export default class V2SignalDetail extends BaseController {
+	public onInit(): void {
+		const oDetailModel = new JSONModel({});
+		this.getView().setModel(oDetailModel, "detailModel");
+	}
+
+	public initDisplay(sSignalId: string): void {
+		const oDataModel = this.getView().getModel("data") as JSONModel;
+		const aSignals = oDataModel.getProperty("/signals") as Signal[];
+		const oSignal = aSignals.find((s) => s.signalId === sSignalId);
+
+		if (!oSignal) {
+			this.getRouter().navTo("v2Signals");
+			return;
+		}
+
+		const oDetailModel = this.getView().getModel("detailModel") as JSONModel;
+		oDetailModel.setData({ ...oSignal });
+	}
+
+	public onMarkEligible(): void {
+		const oDetailModel = this.getView().getModel("detailModel") as JSONModel;
+		const sName = oDetailModel.getProperty("/signalName") as string;
+
+		MessageBox.confirm(
+			`Are you sure you want to mark "${sName}" as eligible for engagement flows?`,
+			{
+				title: "Mark As Eligible",
+				onClose: (sAction: string) => {
+					if (sAction === MessageBox.Action.OK) {
+						this.setEligibility("Eligible");
+						MessageToast.show("Trigger marked as eligible.");
+					}
+				}
+			}
+		);
+	}
+
+	public onMarkNotEligible(): void {
+		const oDetailModel = this.getView().getModel("detailModel") as JSONModel;
+		const sName = oDetailModel.getProperty("/signalName") as string;
+
+		MessageBox.confirm(
+			`Are you sure you want to mark "${sName}" as not eligible? It will no longer be available for new engagement flows.`,
+			{
+				title: "Mark As Not Eligible",
+				onClose: (sAction: string) => {
+					if (sAction === MessageBox.Action.OK) {
+						this.setEligibility("Not Eligible");
+						MessageToast.show("Trigger marked as not eligible.");
+					}
+				}
+			}
+		);
+	}
+
+	private setEligibility(sEligibility: string): void {
+		const oDetailModel = this.getView().getModel("detailModel") as JSONModel;
+		const sSignalId = oDetailModel.getProperty("/signalId") as string;
+
+		const oDataModel = this.getView().getModel("data") as JSONModel;
+		const aSignals = oDataModel.getProperty("/signals") as Signal[];
+		const iIndex = aSignals.findIndex((s) => s.signalId === sSignalId);
+
+		if (iIndex >= 0) {
+			oDataModel.setProperty("/signals/" + iIndex + "/flowEligibility", sEligibility);
+			oDetailModel.setProperty("/flowEligibility", sEligibility);
+		}
+	}
+
+	public onCreateEF(): void {
+		const oDetailModel = this.getView().getModel("detailModel") as JSONModel;
+		const sSignalId = oDetailModel.getProperty("/signalId") as string;
+		this.getRouter().navTo("v2EngagementFlowCreateFromSignal", { signalId: sSignalId });
+	}
+
+	public onCloseColumn(): void {
+		this.getRouter().navTo("v2Signals");
+	}
+}

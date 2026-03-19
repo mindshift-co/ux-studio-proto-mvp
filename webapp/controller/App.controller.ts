@@ -34,7 +34,9 @@ export default class App extends BaseController {
 		oRouter.getRoute("v2EngagementFlowCreateFromSignal").attachPatternMatched(() => this.onRouteMatched("v2EngagementFlows"), this);
 		oRouter.getRoute("v2EngagementFlowEdit").attachPatternMatched(() => this.onRouteMatched("v2EngagementFlows"), this);
 		oRouter.getRoute("v2Messages").attachPatternMatched(() => this.onRouteMatched("v2Messages"), this);
+		oRouter.getRoute("v2MessageDisplay").attachPatternMatched(() => this.onRouteMatched("v2Messages"), this);
 		oRouter.getRoute("v2Signals").attachPatternMatched(() => this.onRouteMatched("v2Signals"), this);
+		oRouter.getRoute("v2SignalDisplay").attachPatternMatched(() => this.onRouteMatched("v2Signals"), this);
 	}
 
 	private onRouteMatched(sKey: string): void {

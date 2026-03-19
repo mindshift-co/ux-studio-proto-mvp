@@ -1,0 +1,163 @@
+import BaseController from "./BaseController";
+import JSONModel from "sap/ui/model/json/JSONModel";
+import MessageBox from "sap/m/MessageBox";
+import MessageToast from "sap/m/MessageToast";
+import Dialog from "sap/m/Dialog";
+import HBox from "sap/m/HBox";
+import Token from "sap/m/Token";
+import Fragment from "sap/ui/core/Fragment";
+import formatter from "../model/formatter";
+
+interface Message {
+	messageId: string;
+	messageName: string;
+	language: string;
+	subjectLine: string;
+	fromName: string;
+	fromEmail: string;
+	preheader: string;
+	createdBy: string;
+	createdOn: string;
+	flowEligibility: string;
+	personalizationTokens: string[];
+}
+
+/**
+ * @namespace com.sap.orchestrationstudio.controller
+ */
+export default class V2MessageDetail extends BaseController {
+	private emailPreviewDialog: Dialog;
+
+	public onInit(): void {
+		const oDetailModel = new JSONModel({});
+		this.getView().setModel(oDetailModel, "detailModel");
+	}
+
+	public initDisplay(sMessageId: string): void {
+		const oDataModel = this.getView().getModel("data") as JSONModel;
+		const aMessages = oDataModel.getProperty("/messages") as Message[];
+		const oMessage = aMessages.find((m) => m.messageId === sMessageId);
+
+		if (!oMessage) {
+			this.getRouter().navTo("v2Messages");
+			return;
+		}
+
+		const oDetailModel = this.getView().getModel("detailModel") as JSONModel;
+		oDetailModel.setData({ ...oMessage });
+		this.renderTokenTags(oMessage.personalizationTokens);
+	}
+
+	private renderTokenTags(aTokens: string[]): void {
+		const oContainer = this.byId("v2MsgDetailTokenContainer") as HBox;
+		if (!oContainer) return;
+		oContainer.removeAllItems();
+
+		if (aTokens) {
+			aTokens.forEach((sToken) => {
+				const oToken = new Token({
+					text: sToken,
+					editable: false
+				});
+				oToken.addStyleClass("sapUiTinyMarginEnd");
+				oContainer.addItem(oToken);
+			});
+		}
+	}
+
+	public onMarkEligible(): void {
+		const oDetailModel = this.getView().getModel("detailModel") as JSONModel;
+		const sName = oDetailModel.getProperty("/messageName") as string;
+
+		MessageBox.confirm(
+			`Are you sure you want to mark "${sName}" as eligible for engagement flows?`,
+			{
+				title: "Mark As Eligible",
+				onClose: (sAction: string) => {
+					if (sAction === MessageBox.Action.OK) {
+						this.setEligibility("Eligible");
+						MessageToast.show("Message marked as eligible.");
+					}
+				}
+			}
+		);
+	}
+
+	public onMarkNotEligible(): void {
+		const oDetailModel = this.getView().getModel("detailModel") as JSONModel;
+		const sName = oDetailModel.getProperty("/messageName") as string;
+
+		MessageBox.confirm(
+			`Are you sure you want to mark "${sName}" as not eligible? It will no longer be available for new engagement flows.`,
+			{
+				title: "Mark As Not Eligible",
+				onClose: (sAction: string) => {
+					if (sAction === MessageBox.Action.OK) {
+						this.setEligibility("Not Eligible");
+						MessageToast.show("Message marked as not eligible.");
+					}
+				}
+			}
+		);
+	}
+
+	private setEligibility(sEligibility: string): void {
+		const oDetailModel = this.getView().getModel("detailModel") as JSONModel;
+		const sMessageId = oDetailModel.getProperty("/messageId") as string;
+
+		const oDataModel = this.getView().getModel("data") as JSONModel;
+		const aMessages = oDataModel.getProperty("/messages") as Message[];
+		const iIndex = aMessages.findIndex((m) => m.messageId === sMessageId);
+
+		if (iIndex >= 0) {
+			oDataModel.setProperty("/messages/" + iIndex + "/flowEligibility", sEligibility);
+			oDetailModel.setProperty("/flowEligibility", sEligibility);
+		}
+	}
+
+	public onCreateEF(): void {
+		const oDetailModel = this.getView().getModel("detailModel") as JSONModel;
+		const sMessageId = oDetailModel.getProperty("/messageId") as string;
+		this.getRouter().navTo("v2EngagementFlowCreateFromMessage", { messageId: sMessageId });
+	}
+
+	public async onPreviewEmail(): Promise<void> {
+		const oDetailModel = this.getView().getModel("detailModel") as JSONModel;
+		const sMessageId = oDetailModel.getProperty("/messageId") as string;
+		if (!sMessageId) return;
+
+		const oDataModel = this.getView().getModel("data") as JSONModel;
+		const oTemplates = oDataModel.getProperty("/emailTemplates") as Record<string, string>;
+		const sHtml = oTemplates?.[sMessageId];
+
+		if (!sHtml) {
+			MessageToast.show("No email template available for this message.");
+			return;
+		}
+
+		const sProcessedHtml = formatter.processEmailTokens(sHtml);
+
+		if (!this.emailPreviewDialog) {
+			this.emailPreviewDialog = await Fragment.load({
+				id: this.getView().getId(),
+				name: "com.sap.orchestrationstudio.fragment.EmailPreviewDialog",
+				controller: this
+			}) as Dialog;
+			this.getView().addDependent(this.emailPreviewDialog);
+		}
+
+		const oPreviewModel = new JSONModel({ emailContent: sProcessedHtml });
+		this.emailPreviewDialog.setModel(oPreviewModel, "preview");
+		this.emailPreviewDialog.open();
+	}
+
+	public onClosePreview(): void {
+		if (this.emailPreviewDialog) {
+			this.emailPreviewDialog.close();
+		}
+	}
+
+	public onCloseColumn(): void {
+		this.getRouter().navTo("v2Messages");
+	}
+}
