@@ -93,6 +93,9 @@
 						<Text text="{i18n>sigColName}" />
 					</Column>
 					<Column>
+						<Text text="{i18n>sigColEventName}" />
+					</Column>
+					<Column>
 						<Text text="{i18n>sigColLoB}" />
 					</Column>
 					<Column width="6rem">
@@ -111,6 +114,7 @@
 				<items>
 					<ColumnListItem>
 						<Text text="{data>signalName}" />
+						<Text text="{data>eventName}" class="osEventName" />
 						<Text text="{data>lineOfBusiness}" />
 						<ObjectStatus
 							text="{

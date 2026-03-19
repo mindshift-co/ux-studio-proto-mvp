@@ -1,0 +1,22 @@
+<mvc:View
+	controllerName="com.sap.orchestrationstudio.controller.V2EngagementFlows"
+	xmlns="sap.m"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:f="sap.f">
+
+	<f:FlexibleColumnLayout
+		id="v2FclLayout"
+		layout="{v2LayoutModel>/layout}">
+		<f:beginColumnPages>
+			<mvc:XMLView
+				id="v2EfListView"
+				viewName="com.sap.orchestrationstudio.view.V2EFList" />
+		</f:beginColumnPages>
+		<f:midColumnPages>
+			<mvc:XMLView
+				id="v2EfObjectView"
+				viewName="com.sap.orchestrationstudio.view.V2EFObject" />
+		</f:midColumnPages>
+	</f:FlexibleColumnLayout>
+
+</mvc:View>

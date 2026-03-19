@@ -1,0 +1,276 @@
+<mvc:View
+	controllerName="com.sap.orchestrationstudio.controller.V2EFObject"
+	xmlns="sap.m"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:uxap="sap.uxap"
+	xmlns:layout="sap.ui.layout"
+	xmlns:form="sap.ui.layout.form"
+	xmlns:core="sap.ui.core"
+	core:require="{
+		formatter: 'com/sap/orchestrationstudio/model/formatter'
+	}">
+
+	<uxap:ObjectPageLayout
+		id="v2EfObjectPage"
+		showTitleInHeaderContent="false"
+		useIconTabBar="false">
+		<uxap:headerTitle>
+			<uxap:ObjectPageDynamicHeaderTitle>
+				<uxap:heading>
+					<HBox alignItems="Center">
+						<Title
+							text="{= ${editModel>/mode} === 'display' ? ${editModel>/flowName} : ${editModel>/pageTitle} }"
+							class="sapUiTinyMarginEnd" />
+						<ObjectStatus
+							text="{editModel>/status}"
+							state="{
+								path: 'editModel>/status',
+								formatter: 'formatter.formatFlowStatusState'
+							}"
+							visible="{= ${editModel>/mode} === 'display'}" />
+					</HBox>
+				</uxap:heading>
+				<uxap:actions>
+					<Button
+						text="{i18n>efEdit}"
+						icon="sap-icon://edit"
+						type="Emphasized"
+						press=".onEdit"
+						visible="{= ${editModel>/mode} === 'display'}" />
+					<Button
+						text="{i18n>efActivate}"
+						icon="sap-icon://media-play"
+						press=".onActivate"
+						visible="{= ${editModel>/mode} === 'display' &amp;&amp; ${editModel>/status} === 'Inactive'}" />
+					<Button
+						text="{i18n>efDeactivate}"
+						icon="sap-icon://stop"
+						press=".onDeactivate"
+						visible="{= ${editModel>/mode} === 'display' &amp;&amp; ${editModel>/status} === 'Active'}" />
+					<Button
+						text="{i18n>efSave}"
+						type="Emphasized"
+						press=".onSave"
+						visible="{= ${editModel>/mode} !== 'display'}" />
+					<Button
+						text="{i18n>efCancel}"
+						press=".onCancel"
+						visible="{= ${editModel>/mode} !== 'display'}" />
+					<Button
+						icon="sap-icon://decline"
+						tooltip="{i18n>v2CloseDetail}"
+						press=".onCloseColumn"
+						type="Transparent" />
+				</uxap:actions>
+			</uxap:ObjectPageDynamicHeaderTitle>
+		</uxap:headerTitle>
+
+		<uxap:sections>
+			<uxap:ObjectPageSection title="{i18n>efSectionGeneral}" titleUppercase="false">
+				<uxap:subSections>
+					<uxap:ObjectPageSubSection>
+						<uxap:blocks>
+							<form:Form editable="{= ${editModel>/mode} !== 'display'}">
+								<form:layout>
+									<form:ColumnLayout
+										columnsM="2"
+										columnsL="2"
+										columnsXL="2" />
+								</form:layout>
+								<form:formContainers>
+									<form:FormContainer>
+										<form:formElements>
+											<form:FormElement label="{i18n>efLabelFlowName}">
+												<Text text="{editModel>/flowName}" visible="{= ${editModel>/mode} === 'display'}" />
+												<Input
+													value="{editModel>/flowName}"
+													placeholder="{i18n>efLabelFlowNamePlaceholder}"
+													required="true"
+													visible="{= ${editModel>/mode} !== 'display'}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelLoB}">
+												<Text text="{editModel>/lineOfBusiness}" visible="{= ${editModel>/mode} === 'display'}" />
+												<Select
+													id="v2LobSelect"
+													selectedKey="{editModel>/lineOfBusiness}"
+													forceSelection="false"
+													change=".onLoBChange"
+													required="true"
+													visible="{= ${editModel>/mode} !== 'display'}">
+													<core:Item key="" text="{i18n>efLabelLoBPlaceholder}" />
+													<core:Item key="Sales Cloud" text="Sales Cloud" />
+													<core:Item key="Services Cloud" text="Services Cloud" />
+												</Select>
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelCreatedOn}" visible="{= ${editModel>/mode} === 'display'}">
+												<Text text="{
+													path: 'editModel>/createdOn',
+													formatter: 'formatter.formatDate'
+												}" />
+											</form:FormElement>
+										</form:formElements>
+									</form:FormContainer>
+									<form:FormContainer>
+										<form:formElements>
+											<form:FormElement label="{i18n>efLabelMessage}">
+												<Text text="{editModel>/selectedMessage/messageName}" visible="{= ${editModel>/mode} === 'display'}" />
+												<Select
+													id="v2MessageSelect"
+													selectedKey="{editModel>/messageId}"
+													forceSelection="false"
+													change=".onMessageChange"
+													required="true"
+													visible="{= ${editModel>/mode} !== 'display'}"
+													items="{
+														path: 'data>/messages',
+														sorter: { path: 'messageName' },
+														templateShareable: false
+													}">
+													<core:Item key="{data>messageId}" text="{data>messageName}" />
+												</Select>
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelSignal}">
+												<Text text="{editModel>/selectedSignal/signalName}" visible="{= ${editModel>/mode} === 'display'}" />
+												<Select
+													id="v2SignalSelect"
+													selectedKey="{editModel>/signalId}"
+													forceSelection="false"
+													change=".onSignalChange"
+													required="true"
+													enabled="{= ${editModel>/lineOfBusiness} !== '' }"
+													visible="{= ${editModel>/mode} !== 'display'}"
+													items="{
+														path: 'data>/signals',
+														sorter: { path: 'signalName' },
+														templateShareable: false
+													}">
+													<core:Item key="{data>signalId}" text="{data>signalName}" />
+												</Select>
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelCreatedBy}" visible="{= ${editModel>/mode} === 'display'}">
+												<Text text="{editModel>/createdBy}" />
+											</form:FormElement>
+										</form:formElements>
+									</form:FormContainer>
+								</form:formContainers>
+							</form:Form>
+						</uxap:blocks>
+					</uxap:ObjectPageSubSection>
+				</uxap:subSections>
+			</uxap:ObjectPageSection>
+
+			<uxap:ObjectPageSection
+				title="{i18n>efSectionMessage}"
+				titleUppercase="false">
+				<uxap:subSections>
+					<uxap:ObjectPageSubSection>
+						<uxap:blocks>
+							<IllustratedMessage
+								illustrationType="sapIllus-NewMail"
+								title="{i18n>efMessagePlaceholderTitle}"
+								description="{i18n>efMessagePlaceholderHint}"
+								illustrationSize="Spot"
+								visible="{= ${editModel>/messageId} === '' }" />
+							<form:Form editable="false" visible="{= ${editModel>/messageId} !== '' }">
+								<form:layout>
+									<form:ColumnLayout
+										columnsM="2"
+										columnsL="3"
+										columnsXL="4" />
+								</form:layout>
+								<form:formContainers>
+									<form:FormContainer>
+										<form:formElements>
+											<form:FormElement label="{i18n>efLabelLanguage}">
+												<Text text="{editModel>/selectedMessage/language}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelSubjectLine}">
+												<Text text="{editModel>/selectedMessage/subjectLine}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelFromName}">
+												<Text text="{editModel>/selectedMessage/fromName}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelFromEmail}">
+												<Text text="{editModel>/selectedMessage/fromEmail}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelPreheader}">
+												<Text text="{editModel>/selectedMessage/preheader}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelCreatedBy}">
+												<Text text="{editModel>/selectedMessage/createdBy}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelCreatedOn}">
+												<Text text="{
+													path: 'editModel>/selectedMessage/createdOn',
+													formatter: 'formatter.formatDate'
+												}" />
+											</form:FormElement>
+										</form:formElements>
+									</form:FormContainer>
+								</form:formContainers>
+							</form:Form>
+							<VBox
+								visible="{= !!${editModel>/selectedMessage/personalizationTokens} &amp;&amp; ${editModel>/selectedMessage/personalizationTokens}.length > 0 }">
+								<Label text="{i18n>efLabelTokens}" class="sapUiTinyMarginBottom" />
+								<HBox wrap="Wrap" id="v2TokenContainer" />
+							</VBox>
+							<Button
+								text="{i18n>efPreviewEmail}"
+								icon="sap-icon://email"
+								press=".onPreviewEmail"
+								visible="{= ${editModel>/messageId} !== '' }"
+								class="sapUiSmallMarginTop" />
+						</uxap:blocks>
+					</uxap:ObjectPageSubSection>
+				</uxap:subSections>
+			</uxap:ObjectPageSection>
+
+			<uxap:ObjectPageSection
+				title="{i18n>efSectionSignal}"
+				titleUppercase="false">
+				<uxap:subSections>
+					<uxap:ObjectPageSubSection>
+						<uxap:blocks>
+							<IllustratedMessage
+								illustrationType="sapIllus-BeforeSearch"
+								title="{i18n>efTriggerPlaceholderTitle}"
+								description="{i18n>efTriggerPlaceholderHint}"
+								illustrationSize="Spot"
+								visible="{= ${editModel>/signalId} === '' }" />
+							<form:Form editable="false" visible="{= ${editModel>/signalId} !== '' }">
+								<form:layout>
+									<form:ColumnLayout
+										columnsM="2"
+										columnsL="3"
+										columnsXL="4" />
+								</form:layout>
+								<form:formContainers>
+									<form:FormContainer>
+										<form:formElements>
+											<form:FormElement label="{i18n>efLabelSignalName}">
+												<Text text="{editModel>/selectedSignal/signalName}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelSignalType}">
+												<Text text="{editModel>/selectedSignal/signalType}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelSignalEventName}">
+												<Text text="{editModel>/selectedSignal/eventName}" class="osEventName" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelSignalLoB}">
+												<Text text="{editModel>/selectedSignal/lineOfBusiness}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelSignalDescription}">
+												<Text text="{editModel>/selectedSignal/description}" />
+											</form:FormElement>
+										</form:formElements>
+									</form:FormContainer>
+								</form:formContainers>
+							</form:Form>
+						</uxap:blocks>
+					</uxap:ObjectPageSubSection>
+				</uxap:subSections>
+			</uxap:ObjectPageSection>
+		</uxap:sections>
+	</uxap:ObjectPageLayout>
+
+</mvc:View>

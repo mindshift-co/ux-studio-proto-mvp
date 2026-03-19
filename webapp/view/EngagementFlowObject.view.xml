@@ -182,6 +182,9 @@
 											<form:FormElement label="{i18n>efLabelSignalType}">
 												<Text text="{editModel>/selectedSignal/signalType}" />
 											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelSignalEventName}">
+												<Text text="{editModel>/selectedSignal/eventName}" class="osEventName" />
+											</form:FormElement>
 											<form:FormElement label="{i18n>efLabelSignalLoB}">
 												<Text text="{editModel>/selectedSignal/lineOfBusiness}" />
 											</form:FormElement>

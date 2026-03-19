@@ -1,0 +1,112 @@
+<mvc:View
+	controllerName="com.sap.orchestrationstudio.controller.V2EFList"
+	xmlns="sap.m"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:f="sap.f"
+	xmlns:core="sap.ui.core"
+	core:require="{
+		formatter: 'com/sap/orchestrationstudio/model/formatter'
+	}">
+
+	<f:DynamicPage id="v2EfListPage" headerExpanded="true" toggleHeaderOnTitleClick="true">
+		<f:title>
+			<f:DynamicPageTitle>
+				<f:heading>
+					<Title text="{i18n>v2EfTitle}" />
+				</f:heading>
+			</f:DynamicPageTitle>
+		</f:title>
+		<f:header>
+			<f:DynamicPageHeader pinnable="true">
+				<HBox wrap="Wrap" class="sapUiSmallMarginBottom">
+					<VBox class="sapUiSmallMarginEnd">
+						<Label text="{i18n>efFilterName}" />
+						<SearchField
+							id="v2EfSearchField"
+							width="16rem"
+							search=".onFilter"
+							liveChange=".onFilter" />
+					</VBox>
+					<VBox class="sapUiSmallMarginEnd">
+						<Label text="{i18n>efFilterLoB}" />
+						<Select id="v2EfLoBFilter" change=".onFilter" width="12rem">
+							<core:Item key="" text="{i18n>efFilterAll}" />
+							<core:Item key="Sales Cloud" text="Sales Cloud" />
+							<core:Item key="Services Cloud" text="Services Cloud" />
+						</Select>
+					</VBox>
+					<VBox>
+						<Label text="{i18n>efFilterStatus}" />
+						<Select id="v2EfStatusFilter" change=".onFilter" width="10rem">
+							<core:Item key="" text="{i18n>efFilterAll}" />
+							<core:Item key="Active" text="Active" />
+							<core:Item key="Inactive" text="Inactive" />
+						</Select>
+					</VBox>
+				</HBox>
+			</f:DynamicPageHeader>
+		</f:header>
+		<f:content>
+			<Table
+				id="v2EfTable"
+				items="{
+					path: 'data>/engagementFlows',
+					sorter: { path: 'createdOn', descending: true }
+				}"
+				mode="MultiSelect"
+				selectionChange=".onSelectionChange"
+				noDataText="{i18n>efNoData}"
+				fixedLayout="false">
+				<headerToolbar>
+					<OverflowToolbar>
+						<ToolbarSpacer />
+						<Button text="{i18n>efCreate}" icon="sap-icon://add" type="Emphasized" press=".onCreateFlow" />
+						<Button id="v2BtnRemove" text="{i18n>efRemove}" icon="sap-icon://delete" enabled="false" press=".onRemoveFlow" />
+						<Button id="v2BtnActivate" text="{i18n>efActivate}" icon="sap-icon://media-play" enabled="false" press=".onActivateFlow" />
+						<Button id="v2BtnDeactivate" text="{i18n>efDeactivate}" icon="sap-icon://stop" enabled="false" press=".onDeactivateFlow" />
+					</OverflowToolbar>
+				</headerToolbar>
+				<columns>
+					<Column>
+						<Text text="{i18n>efColName}" />
+					</Column>
+					<Column minScreenWidth="Small" demandPopin="true">
+						<Text text="{i18n>efColMessage}" />
+					</Column>
+					<Column minScreenWidth="Small" demandPopin="true">
+						<Text text="{i18n>efColSignal}" />
+					</Column>
+					<Column minScreenWidth="Medium" demandPopin="true">
+						<Text text="{i18n>efColLoB}" />
+					</Column>
+					<Column width="6rem">
+						<Text text="{i18n>efColStatus}" />
+					</Column>
+					<Column width="5rem" hAlign="Center" minScreenWidth="Medium" demandPopin="true">
+						<Text text="{i18n>efColInUse}" />
+					</Column>
+				</columns>
+				<items>
+					<ColumnListItem type="Navigation" press=".onRowPress">
+						<cells>
+							<Text text="{data>flowName}" />
+							<Text text="{data>messageName}" />
+							<Text text="{data>signalName}" />
+							<Text text="{data>lineOfBusiness}" />
+							<ObjectStatus
+								text="{data>status}"
+								state="{
+									path: 'data>status',
+									formatter: 'formatter.formatFlowStatusState'
+								}" />
+							<core:Icon
+								src="sap-icon://accept"
+								visible="{data>inUse}" />
+						</cells>
+					</ColumnListItem>
+				</items>
+			</Table>
+		</f:content>
+	</f:DynamicPage>
+
+</mvc:View>

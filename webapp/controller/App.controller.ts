@@ -25,6 +25,16 @@ export default class App extends BaseController {
 		oRouter.getRoute("engagementFlowEdit").attachPatternMatched(() => this.onRouteMatched("engagementFlows"), this);
 		oRouter.getRoute("messages").attachPatternMatched(() => this.onRouteMatched("messages"), this);
 		oRouter.getRoute("signals").attachPatternMatched(() => this.onRouteMatched("signals"), this);
+
+		// V2 routes
+		oRouter.getRoute("v2EngagementFlows").attachPatternMatched(() => this.onRouteMatched("v2EngagementFlows"), this);
+		oRouter.getRoute("v2EngagementFlowDisplay").attachPatternMatched(() => this.onRouteMatched("v2EngagementFlows"), this);
+		oRouter.getRoute("v2EngagementFlowCreate").attachPatternMatched(() => this.onRouteMatched("v2EngagementFlows"), this);
+		oRouter.getRoute("v2EngagementFlowCreateFromMessage").attachPatternMatched(() => this.onRouteMatched("v2EngagementFlows"), this);
+		oRouter.getRoute("v2EngagementFlowCreateFromSignal").attachPatternMatched(() => this.onRouteMatched("v2EngagementFlows"), this);
+		oRouter.getRoute("v2EngagementFlowEdit").attachPatternMatched(() => this.onRouteMatched("v2EngagementFlows"), this);
+		oRouter.getRoute("v2Messages").attachPatternMatched(() => this.onRouteMatched("v2Messages"), this);
+		oRouter.getRoute("v2Signals").attachPatternMatched(() => this.onRouteMatched("v2Signals"), this);
 	}
 
 	private onRouteMatched(sKey: string): void {
@@ -52,6 +62,15 @@ export default class App extends BaseController {
 				break;
 			case "signals":
 				this.getRouter().navTo("signals");
+				break;
+			case "v2EngagementFlows":
+				this.getRouter().navTo("v2EngagementFlows");
+				break;
+			case "v2Messages":
+				this.getRouter().navTo("v2Messages");
+				break;
+			case "v2Signals":
+				this.getRouter().navTo("v2Signals");
 				break;
 			default:
 				break;

@@ -1,6 +1,5 @@
 {
 	"_version": "2.0.0",
-
 	"sap.app": {
 		"id": "com.sap.orchestrationstudio",
 		"type": "application",
@@ -11,7 +10,6 @@
 			"version": "${version}"
 		}
 	},
-
 	"sap.ui": {
 		"technology": "UI5",
 		"icons": {},
@@ -21,14 +19,12 @@
 			"phone": true
 		}
 	},
-
 	"sap.ui5": {
 		"rootView": {
 			"viewName": "com.sap.orchestrationstudio.view.App",
 			"type": "XML",
 			"id": "app"
 		},
-
 		"dependencies": {
 			"minUI5Version": "1.145.0",
 			"libs": {
@@ -37,10 +33,10 @@
 				"sap.f": {},
 				"sap.tnt": {},
 				"sap.uxap": {},
-				"sap.ui.layout": {}
+				"sap.ui.layout": {},
+				"sap.ui.table": {}
 			}
 		},
-
 		"resources": {
 			"css": [
 				{
@@ -48,15 +44,12 @@
 				}
 			]
 		},
-
 		"flexEnabled": false,
 		"handleValidation": true,
-
 		"contentDensities": {
 			"compact": true,
 			"cozy": true
 		},
-
 		"models": {
 			"i18n": {
 				"type": "sap.ui.model.resource.ResourceModel",
@@ -69,7 +62,6 @@
 				"type": "sap.ui.model.json.JSONModel"
 			}
 		},
-
 		"routing": {
 			"config": {
 				"routerClass": "sap.m.routing.Router",
@@ -119,6 +111,46 @@
 					"pattern": "library/signals",
 					"name": "signals",
 					"target": "signals"
+				},
+				{
+					"pattern": "v2/engagement-flows",
+					"name": "v2EngagementFlows",
+					"target": "v2EngagementFlows"
+				},
+				{
+					"pattern": "v2/engagement-flows/create",
+					"name": "v2EngagementFlowCreate",
+					"target": "v2EngagementFlows"
+				},
+				{
+					"pattern": "v2/engagement-flows/create/{messageId}",
+					"name": "v2EngagementFlowCreateFromMessage",
+					"target": "v2EngagementFlows"
+				},
+				{
+					"pattern": "v2/engagement-flows/create-from-signal/{signalId}",
+					"name": "v2EngagementFlowCreateFromSignal",
+					"target": "v2EngagementFlows"
+				},
+				{
+					"pattern": "v2/engagement-flows/{flowId}",
+					"name": "v2EngagementFlowDisplay",
+					"target": "v2EngagementFlows"
+				},
+				{
+					"pattern": "v2/engagement-flows/{flowId}/edit",
+					"name": "v2EngagementFlowEdit",
+					"target": "v2EngagementFlows"
+				},
+				{
+					"pattern": "v2/library/messages",
+					"name": "v2Messages",
+					"target": "v2Messages"
+				},
+				{
+					"pattern": "v2/library/signals",
+					"name": "v2Signals",
+					"target": "v2Signals"
 				}
 			],
 			"targets": {
@@ -141,6 +173,18 @@
 				"signals": {
 					"id": "signals",
 					"name": "Signals"
+				},
+				"v2EngagementFlows": {
+					"id": "v2EngagementFlows",
+					"name": "V2EngagementFlows"
+				},
+				"v2Messages": {
+					"id": "v2Messages",
+					"name": "V2Messages"
+				},
+				"v2Signals": {
+					"id": "v2Signals",
+					"name": "V2Signals"
 				}
 			}
 		}

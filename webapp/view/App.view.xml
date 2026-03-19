@@ -6,7 +6,7 @@
 	xmlns:tnt="sap.tnt"
 	xmlns:f="sap.f">
 
-	<tnt:ToolPage id="toolPage" sideExpanded="true">
+	<tnt:ToolPage id="toolPage" sideExpanded="false">
 		<tnt:header>
 			<f:ShellBar
 				title="{i18n>shellTitle}"
@@ -36,6 +36,11 @@
 					<tnt:NavigationListItem text="{i18n>navLibrary}" icon="sap-icon://folder" key="library" expanded="true">
 						<tnt:NavigationListItem text="{i18n>navMessages}" key="messages" />
 						<tnt:NavigationListItem text="{i18n>navSignals}" key="signals" />
+					</tnt:NavigationListItem>
+					<tnt:NavigationListItem text="{i18n>navV2Group}" icon="sap-icon://compare" key="v2Group" expanded="true">
+						<tnt:NavigationListItem text="{i18n>navV2EngagementFlows}" key="v2EngagementFlows" />
+						<tnt:NavigationListItem text="{i18n>navV2Messages}" key="v2Messages" />
+						<tnt:NavigationListItem text="{i18n>navV2Signals}" key="v2Signals" />
 					</tnt:NavigationListItem>
 				</tnt:NavigationList>
 			</tnt:SideNavigation>

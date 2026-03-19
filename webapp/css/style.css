@@ -26,3 +26,9 @@
 .sapMDialogScroll {
 	overflow: auto;
 }
+
+/* Monospace code styling for signal event names */
+.osEventName {
+	font-family: 'Courier New', Courier, 'Lucida Console', monospace;
+	font-size: 0.8125rem;
+}
