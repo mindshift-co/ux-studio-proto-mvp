@@ -30,6 +30,7 @@ interface Signal {
 	signalId: string;
 	signalName: string;
 	signalType: string;
+	eventName: string;
 	lineOfBusiness: string;
 	description: string;
 	flowEligibility: string;

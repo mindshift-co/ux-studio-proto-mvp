@@ -80,23 +80,25 @@
 								<form:formContainers>
 									<form:FormContainer>
 										<form:formElements>
-											<form:FormElement label="{i18n>efLabelFlowName}">
-												<Text text="{editModel>/flowName}" visible="{= ${editModel>/mode} === 'display'}" />
+											<form:FormElement label="{i18n>efLabelFlowName}" visible="{= ${editModel>/mode} === 'display'}">
+												<Text text="{editModel>/flowName}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelFlowName}" visible="{= ${editModel>/mode} !== 'display'}">
 												<Input
 													value="{editModel>/flowName}"
 													placeholder="{i18n>efLabelFlowNamePlaceholder}"
-													required="true"
-													visible="{= ${editModel>/mode} !== 'display'}" />
+													required="true" />
 											</form:FormElement>
-											<form:FormElement label="{i18n>efLabelLoB}">
-												<Text text="{editModel>/lineOfBusiness}" visible="{= ${editModel>/mode} === 'display'}" />
+											<form:FormElement label="{i18n>efLabelLoB}" visible="{= ${editModel>/mode} === 'display'}">
+												<Text text="{editModel>/lineOfBusiness}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelLoB}" visible="{= ${editModel>/mode} !== 'display'}">
 												<Select
 													id="v2LobSelect"
 													selectedKey="{editModel>/lineOfBusiness}"
 													forceSelection="false"
 													change=".onLoBChange"
-													required="true"
-													visible="{= ${editModel>/mode} !== 'display'}">
+													required="true">
 													<core:Item key="" text="{i18n>efLabelLoBPlaceholder}" />
 													<core:Item key="Sales Cloud" text="Sales Cloud" />
 													<core:Item key="Services Cloud" text="Services Cloud" />
@@ -112,15 +114,16 @@
 									</form:FormContainer>
 									<form:FormContainer>
 										<form:formElements>
-											<form:FormElement label="{i18n>efLabelMessage}">
-												<Text text="{editModel>/selectedMessage/messageName}" visible="{= ${editModel>/mode} === 'display'}" />
+											<form:FormElement label="{i18n>efLabelMessage}" visible="{= ${editModel>/mode} === 'display'}">
+												<Text text="{editModel>/selectedMessage/messageName}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelMessage}" visible="{= ${editModel>/mode} !== 'display'}">
 												<Select
 													id="v2MessageSelect"
 													selectedKey="{editModel>/messageId}"
 													forceSelection="false"
 													change=".onMessageChange"
 													required="true"
-													visible="{= ${editModel>/mode} !== 'display'}"
 													items="{
 														path: 'data>/messages',
 														sorter: { path: 'messageName' },
@@ -129,8 +132,10 @@
 													<core:Item key="{data>messageId}" text="{data>messageName}" />
 												</Select>
 											</form:FormElement>
-											<form:FormElement label="{i18n>efLabelSignal}">
-												<Text text="{editModel>/selectedSignal/signalName}" visible="{= ${editModel>/mode} === 'display'}" />
+											<form:FormElement label="{i18n>efLabelSignal}" visible="{= ${editModel>/mode} === 'display'}">
+												<Text text="{editModel>/selectedSignal/signalName}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelSignal}" visible="{= ${editModel>/mode} !== 'display'}">
 												<Select
 													id="v2SignalSelect"
 													selectedKey="{editModel>/signalId}"
@@ -138,7 +143,6 @@
 													change=".onSignalChange"
 													required="true"
 													enabled="{= ${editModel>/lineOfBusiness} !== '' }"
-													visible="{= ${editModel>/mode} !== 'display'}"
 													items="{
 														path: 'data>/signals',
 														sorter: { path: 'signalName' },

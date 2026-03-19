@@ -62,6 +62,14 @@ export default {
 		}
 	},
 
+		formatInUseText(bInUse: boolean): string {
+		return bInUse ? "Yes" : "No";
+	},
+
+	formatInUseState(bInUse: boolean): string {
+		return bInUse ? "Success" : "None";
+	},
+
 	formatDate(sDate: string): string {
 		if (!sDate) {
 			return "";

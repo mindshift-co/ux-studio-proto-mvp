@@ -100,9 +100,15 @@
 									path: 'data>status',
 									formatter: 'formatter.formatFlowStatusState'
 								}" />
-							<core:Icon
-								src="sap-icon://accept"
-								visible="{data>inUse}" />
+							<ObjectStatus
+								text="{
+									path: 'data>inUse',
+									formatter: 'formatter.formatInUseText'
+								}"
+								state="{
+									path: 'data>inUse',
+									formatter: 'formatter.formatInUseState'
+								}" />
 						</cells>
 					</ColumnListItem>
 				</items>
