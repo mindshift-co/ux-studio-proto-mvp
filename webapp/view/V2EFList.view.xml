@@ -60,10 +60,11 @@
 				<headerToolbar>
 					<OverflowToolbar>
 						<ToolbarSpacer />
-						<Button text="{i18n>efCreate}" icon="sap-icon://add" type="Emphasized" press=".onCreateFlow" />
-						<Button id="v2BtnRemove" text="{i18n>efRemove}" icon="sap-icon://delete" enabled="false" press=".onRemoveFlow" />
+						<Button text="{i18n>efCreateFlow}" icon="sap-icon://add" type="Emphasized" press=".onCreateFlow" />
+						<ToolbarSeparator />
 						<Button id="v2BtnActivate" text="{i18n>efActivate}" icon="sap-icon://media-play" enabled="false" press=".onActivateFlow" />
 						<Button id="v2BtnDeactivate" text="{i18n>efDeactivate}" icon="sap-icon://stop" enabled="false" press=".onDeactivateFlow" />
+						<Button id="v2BtnRemove" icon="sap-icon://delete" tooltip="{i18n>efDelete}" enabled="false" press=".onRemoveFlow" type="Transparent" />
 					</OverflowToolbar>
 				</headerToolbar>
 				<columns>

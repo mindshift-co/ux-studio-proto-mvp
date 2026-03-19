@@ -32,3 +32,9 @@
 	font-family: 'Courier New', Courier, 'Lucida Console', monospace;
 	font-size: 0.8125rem;
 }
+
+/* Ensure adequate inner padding for ObjectPage form content in narrow FCL panels */
+.sapUxAPObjectPageSubSection .sapUxAPBlockContainer {
+	padding-left: 1rem !important;
+	padding-right: 1rem !important;
+}
