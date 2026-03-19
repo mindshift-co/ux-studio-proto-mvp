@@ -61,6 +61,7 @@
 					path: 'data>/signals',
 					sorter: { path: 'createdOn', descending: true }
 				}"
+				fixedLayout="false"
 				mode="MultiSelect"
 				selectionChange=".onSelectionChange"
 				noDataText="{i18n>sigNoData}">
@@ -76,22 +77,22 @@
 					<Column>
 						<Text text="{i18n>sigColName}" />
 					</Column>
-					<Column>
+					<Column minScreenWidth="Small" demandPopin="true">
 						<Text text="{i18n>sigColEventName}" />
 					</Column>
-					<Column>
+					<Column minScreenWidth="Medium" demandPopin="true">
 						<Text text="{i18n>sigColLoB}" />
 					</Column>
 					<Column width="7rem">
 						<Text text="{i18n>sigColStatus}" />
 					</Column>
-					<Column>
+					<Column minScreenWidth="Medium" demandPopin="true">
 						<Text text="{i18n>sigColEligibility}" />
 					</Column>
-					<Column>
+					<Column minScreenWidth="Large" demandPopin="true">
 						<Text text="{i18n>sigColCreatedOn}" />
 					</Column>
-					<Column>
+					<Column minScreenWidth="Large" demandPopin="true">
 						<Text text="{i18n>sigColCreatedBy}" />
 					</Column>
 				</columns>

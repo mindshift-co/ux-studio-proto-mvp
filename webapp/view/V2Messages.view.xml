@@ -49,6 +49,7 @@
 		<f:content>
 			<Table
 				id="v2MessagesTable"
+				fixedLayout="false"
 				items="{
 					path: 'data>/messages',
 					sorter: { path: 'createdOn', descending: true }
@@ -76,13 +77,13 @@
 					<Column width="7rem">
 						<Text text="{i18n>msgColStatus}" />
 					</Column>
-					<Column>
+					<Column minScreenWidth="Medium" demandPopin="true">
 						<Text text="{i18n>msgColEligibility}" />
 					</Column>
-					<Column>
+					<Column minScreenWidth="Large" demandPopin="true">
 						<Text text="{i18n>msgColCreatedOn}" />
 					</Column>
-					<Column>
+					<Column minScreenWidth="Large" demandPopin="true">
 						<Text text="{i18n>msgColCreatedBy}" />
 					</Column>
 				</columns>
