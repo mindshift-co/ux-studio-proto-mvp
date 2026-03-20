@@ -13,6 +13,7 @@ import formatter from "../model/formatter";
 
 interface EngagementFlow {
 	flowId: string;
+	flowName: string;
 	messageId: string;
 	signalId: string;
 	status: string;
@@ -23,12 +24,23 @@ interface EngagementFlow {
  */
 export default class V2MessagesList extends BaseController {
 
+	public onInit(): void {
+		const oListState = new JSONModel({ activeItemId: "" });
+		this.getView().setModel(oListState, "listState");
+	}
+
 	public onRouteMatched(): void {
 		const oTable = this.byId("v2MessagesTable") as Table;
 		if (oTable) {
 			oTable.removeSelections(true);
 		}
 		this.resetButtons();
+		this.setActiveItemId("");
+	}
+
+	public setActiveItemId(sId: string): void {
+		const oModel = this.getView().getModel("listState") as JSONModel;
+		oModel.setProperty("/activeItemId", sId);
 	}
 
 	public onRowPress(oEvent: { getSource: () => ColumnListItem }): void {
@@ -121,28 +133,70 @@ export default class V2MessagesList extends BaseController {
 		const aItems = oTable.getSelectedItems();
 		if (aItems.length === 0) return;
 
+		const oModel = this.getView().getModel("data") as JSONModel;
+		const aFlows = oModel.getProperty("/engagementFlows") as EngagementFlow[];
 		const iCount = aItems.length;
-		const sMessage = iCount === 1
-			? `Are you sure you want to mark "${(aItems[0].getBindingContext("data").getProperty("messageName") as string)}" as not eligible? It will no longer be available for new engagement flows.`
-			: `Are you sure you want to mark ${iCount} messages as not eligible? They will no longer be available for new engagement flows.`;
 
-		MessageBox.confirm(
-			sMessage,
-			{
-				title: "Mark As Not Eligible",
-				onClose: (sAction: string) => {
-					if (sAction === MessageBox.Action.OK) {
-						const oModel = this.getView().getModel("data") as JSONModel;
-						aItems.forEach((oItem) => {
-							const sPath = oItem.getBindingContext("data").getPath();
-							oModel.setProperty(sPath + "/flowEligibility", "Not Eligible");
-						});
-						MessageToast.show(iCount === 1 ? "Message marked as not eligible." : `${iCount} messages marked as not eligible.`);
-						oTable.removeSelections(true);
-						this.resetButtons();
+		const aMessageIds = aItems.map((oItem) =>
+			oItem.getBindingContext("data").getProperty("messageId") as string
+		);
+		const aAffectedFlows = aFlows.filter((f) => aMessageIds.includes(f.messageId));
+
+		if (aAffectedFlows.length > 0) {
+			const sFlowNames = aAffectedFlows.map((f) => f.flowName).join(", ");
+			const sMessage = iCount === 1
+				? `"${(aItems[0].getBindingContext("data").getProperty("messageName") as string)}" is used by ${aAffectedFlows.length} engagement flow(s): ${sFlowNames}.\n\nMarking it as not eligible will set these flows to Error status. Do you want to proceed?`
+				: `These ${iCount} messages are used by ${aAffectedFlows.length} engagement flow(s): ${sFlowNames}.\n\nMarking them as not eligible will set these flows to Error status. Do you want to proceed?`;
+
+			MessageBox.warning(
+				sMessage,
+				{
+					title: "Affected Engagement Flows",
+					actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+					emphasizedAction: MessageBox.Action.CANCEL,
+					onClose: (sAction: string) => {
+						if (sAction === MessageBox.Action.OK) {
+							this.applyNotEligible(aItems, aAffectedFlows, oModel, oTable);
+						}
 					}
 				}
+			);
+		} else {
+			const sMessage = iCount === 1
+				? `Are you sure you want to mark "${(aItems[0].getBindingContext("data").getProperty("messageName") as string)}" as not eligible? It will no longer be available for new engagement flows.`
+				: `Are you sure you want to mark ${iCount} messages as not eligible? They will no longer be available for new engagement flows.`;
+
+			MessageBox.confirm(
+				sMessage,
+				{
+					title: "Mark As Not Eligible",
+					onClose: (sAction: string) => {
+						if (sAction === MessageBox.Action.OK) {
+							this.applyNotEligible(aItems, [], oModel, oTable);
+						}
+					}
+				}
+			);
+		}
+	}
+
+	private applyNotEligible(aItems: ColumnListItem[], aAffectedFlows: EngagementFlow[], oModel: JSONModel, oTable: Table): void {
+		aItems.forEach((oItem) => {
+			const sPath = oItem.getBindingContext("data").getPath();
+			oModel.setProperty(sPath + "/flowEligibility", "Not Eligible");
+		});
+
+		const aFlows = oModel.getProperty("/engagementFlows") as EngagementFlow[];
+		aAffectedFlows.forEach((oAffected) => {
+			const iIdx = aFlows.findIndex((f) => f.flowId === oAffected.flowId);
+			if (iIdx >= 0) {
+				oModel.setProperty("/engagementFlows/" + iIdx + "/status", "Error");
 			}
-		);
+		});
+
+		const iCount = aItems.length;
+		MessageToast.show(iCount === 1 ? "Message marked as not eligible." : `${iCount} messages marked as not eligible.`);
+		oTable.removeSelections(true);
+		this.resetButtons();
 	}
 }

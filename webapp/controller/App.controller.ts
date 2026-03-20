@@ -39,6 +39,10 @@ export default class App extends BaseController {
 		oToolPage.setSideExpanded(!oToolPage.getSideExpanded());
 	}
 
+	public onHomePress(): void {
+		this.getRouter().navTo("dashboard");
+	}
+
 	public onSideNavSelect(oEvent: SideNavigation$ItemSelectEvent): void {
 		const oItem = oEvent.getParameter("item");
 		const sKey = oItem.getKey();

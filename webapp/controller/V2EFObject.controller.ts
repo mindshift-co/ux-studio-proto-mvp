@@ -101,6 +101,7 @@ export default class V2EFObject extends BaseController {
 		this.clearTokenTags();
 		this.selectMessageById(oFlow.messageId);
 		this.selectSignalById(oFlow.signalId);
+		this.computeEligibilityWarning(oFlow);
 	}
 
 	public initCreate(): void {
@@ -261,6 +262,32 @@ export default class V2EFObject extends BaseController {
 			oEditModel.setProperty("/signalId", sSignalId);
 			oEditModel.setProperty("/selectedSignal", { ...oSignal });
 		}
+	}
+
+	private computeEligibilityWarning(oFlow: EngagementFlow): void {
+		const oDataModel = this.getView().getModel("data") as JSONModel;
+		const aMessages = oDataModel.getProperty("/messages") as Message[];
+		const aSignals = oDataModel.getProperty("/signals") as Signal[];
+		const oMessage = aMessages.find((m) => m.messageId === oFlow.messageId);
+		const oSignal = aSignals.find((s) => s.signalId === oFlow.signalId);
+
+		const bMsgIneligible = !!(oMessage && oMessage.flowEligibility !== "Eligible");
+		const bSigIneligible = !!(oSignal && oSignal.flowEligibility !== "Eligible");
+
+		const oEditModel = this.getView().getModel("editModel") as JSONModel;
+		oEditModel.setProperty("/messageIneligible", bMsgIneligible);
+		oEditModel.setProperty("/signalIneligible", bSigIneligible);
+
+		let sFlowWarning = "";
+		const aParts: string[] = [];
+		if (bMsgIneligible) {
+			aParts.push(`The selected message "${oMessage.messageName}" is not eligible.`);
+		}
+		if (bSigIneligible) {
+			aParts.push(`The selected trigger "${oSignal.signalName}" is not eligible.`);
+		}
+		sFlowWarning = aParts.join(" ");
+		oEditModel.setProperty("/flowEligibilityWarning", sFlowWarning);
 	}
 
 	public onMessageChange(): void {
@@ -432,6 +459,32 @@ export default class V2EFObject extends BaseController {
 	public onActivate(): void {
 		const oEditModel = this.getView().getModel("editModel") as JSONModel;
 		const sFlowName = oEditModel.getProperty("/flowName") as string;
+		const sMessageId = oEditModel.getProperty("/messageId") as string;
+		const sSignalId = oEditModel.getProperty("/signalId") as string;
+
+		const oDataModel = this.getView().getModel("data") as JSONModel;
+		const aMessages = oDataModel.getProperty("/messages") as Message[];
+		const aSignals = oDataModel.getProperty("/signals") as Signal[];
+		const oMessage = aMessages.find((m) => m.messageId === sMessageId);
+		const oSignal = aSignals.find((s) => s.signalId === sSignalId);
+
+		const bMsgOk = !sMessageId || (oMessage && oMessage.flowEligibility === "Eligible");
+		const bSigOk = !sSignalId || (oSignal && oSignal.flowEligibility === "Eligible");
+
+		if (!bMsgOk || !bSigOk) {
+			const aReasons: string[] = [];
+			if (!bMsgOk) {
+				aReasons.push(`The message "${oMessage?.messageName}" is not eligible.`);
+			}
+			if (!bSigOk) {
+				aReasons.push(`The trigger "${oSignal?.signalName}" is not eligible.`);
+			}
+			MessageBox.error(
+				`Cannot activate "${sFlowName}". ${aReasons.join(" ")} Mark the affected items as eligible before activating.`,
+				{ title: "Cannot Activate" }
+			);
+			return;
+		}
 
 		MessageBox.confirm(
 			`Are you sure you want to activate "${sFlowName}"?`,
@@ -475,6 +528,64 @@ export default class V2EFObject extends BaseController {
 			oDataModel.setProperty("/engagementFlows", aFlows);
 			oEditModel.setProperty("/status", sNewStatus);
 			MessageToast.show(`Engagement Flow ${sNewStatus === "Active" ? "activated" : "deactivated"}.`);
+			this.computeEligibilityWarning(aFlows[iIndex]);
+		}
+	}
+
+	public onMarkMessageEligible(): void {
+		const oEditModel = this.getView().getModel("editModel") as JSONModel;
+		const sMessageId = oEditModel.getProperty("/messageId") as string;
+		if (!sMessageId) return;
+
+		const oDataModel = this.getView().getModel("data") as JSONModel;
+		const aMessages = oDataModel.getProperty("/messages") as Message[];
+		const iIndex = aMessages.findIndex((m) => m.messageId === sMessageId);
+
+		if (iIndex >= 0) {
+			oDataModel.setProperty("/messages/" + iIndex + "/flowEligibility", "Eligible");
+			oEditModel.setProperty("/selectedMessage/flowEligibility", "Eligible");
+			MessageToast.show("Message marked as eligible.");
+			this.recomputeWarning();
+		}
+	}
+
+	public onMarkSignalEligible(): void {
+		const oEditModel = this.getView().getModel("editModel") as JSONModel;
+		const sSignalId = oEditModel.getProperty("/signalId") as string;
+		if (!sSignalId) return;
+
+		const oDataModel = this.getView().getModel("data") as JSONModel;
+		const aSignals = oDataModel.getProperty("/signals") as Signal[];
+		const iIndex = aSignals.findIndex((s) => s.signalId === sSignalId);
+
+		if (iIndex >= 0) {
+			oDataModel.setProperty("/signals/" + iIndex + "/flowEligibility", "Eligible");
+			oEditModel.setProperty("/selectedSignal/flowEligibility", "Eligible");
+			MessageToast.show("Trigger marked as eligible.");
+			this.recomputeWarning();
+		}
+	}
+
+	private recomputeWarning(): void {
+		const oEditModel = this.getView().getModel("editModel") as JSONModel;
+		const oFlow = {
+			messageId: oEditModel.getProperty("/messageId"),
+			signalId: oEditModel.getProperty("/signalId")
+		} as EngagementFlow;
+		this.computeEligibilityWarning(oFlow);
+
+		const sStatus = oEditModel.getProperty("/status") as string;
+		const sWarning = oEditModel.getProperty("/flowEligibilityWarning") as string;
+		if (sStatus === "Error" && !sWarning) {
+			const sFlowId = oEditModel.getProperty("/flowId") as string;
+			const oDataModel = this.getView().getModel("data") as JSONModel;
+			const aFlows = oDataModel.getProperty("/engagementFlows") as EngagementFlow[];
+			const iIndex = aFlows.findIndex((f) => f.flowId === sFlowId);
+			if (iIndex >= 0) {
+				aFlows[iIndex].status = "Inactive";
+				oDataModel.setProperty("/engagementFlows", aFlows);
+				oEditModel.setProperty("/status", "Inactive");
+			}
 		}
 	}
 

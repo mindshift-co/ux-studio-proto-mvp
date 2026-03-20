@@ -3,12 +3,7 @@ import Filter from "sap/ui/model/Filter";
 import FilterOperator from "sap/ui/model/FilterOperator";
 import Table from "sap/m/Table";
 import JSONModel from "sap/ui/model/json/JSONModel";
-import { ListBase$ItemPressEvent } from "sap/m/ListBase";
-import { Table$SelectionChangeEvent } from "sap/m/Table";
 import ColumnListItem from "sap/m/ColumnListItem";
-import Button from "sap/m/Button";
-import MessageBox from "sap/m/MessageBox";
-import MessageToast from "sap/m/MessageToast";
 import Event from "sap/ui/base/Event";
 import formatter from "../model/formatter";
 import type Component from "../Component";
@@ -24,6 +19,7 @@ interface FlowData {
 	createdOn: string;
 	createdBy: string;
 	status: string;
+	inUse: boolean;
 }
 
 interface MessageData {
@@ -46,14 +42,6 @@ interface SignalData {
 	createdOn: string;
 }
 
-interface ActivityItem {
-	icon: string;
-	sender: string;
-	text: string;
-	timestamp: string;
-	sortDate: string;
-}
-
 /**
  * @namespace com.sap.orchestrationstudio.controller
  */
@@ -61,20 +49,36 @@ export default class Dashboard extends BaseController {
 	private formatter = formatter;
 
 	public onInit(): void {
+		const sGreeting = this._getGreeting();
 		const oDashboardModel = new JSONModel({
-			activeFlows: 0,
-			inactiveFlows: 0,
+			greeting: sGreeting,
 			totalFlows: 0,
+			activeFlows: 0,
+			flowsInUse: 0,
+			totalMessages: 0,
 			messagesInUse: 0,
 			eligibleMessages: 0,
-			totalMessages: 0,
-			eligibleSignals: 0,
 			totalSignals: 0,
-			recentActivity: [] as ActivityItem[]
+			triggersInUse: 0,
+			eligibleSignals: 0,
+			recentMessages: [] as MessageData[]
 		});
 		this.getView().setModel(oDashboardModel, "dashboardModel");
 
 		this.getRouter().getRoute("dashboard").attachPatternMatched(this.onRouteMatched, this);
+	}
+
+	private _getGreeting(): string {
+		const iHour = new Date().getHours();
+		let sTimeGreeting: string;
+		if (iHour < 12) {
+			sTimeGreeting = "Good morning";
+		} else if (iHour < 18) {
+			sTimeGreeting = "Good afternoon";
+		} else {
+			sTimeGreeting = "Good evening";
+		}
+		return `${sTimeGreeting}, John.`;
 	}
 
 	private onRouteMatched(): void {
@@ -87,8 +91,6 @@ export default class Dashboard extends BaseController {
 
 	private _applyActiveFlowsFilter(): void {
 		const oTable = this.byId("activeFlowsTable") as Table;
-		oTable.removeSelections(true);
-		(this.byId("btnDashDeactivate") as Button).setEnabled(false);
 		const oBinding = oTable.getBinding("items");
 		if (oBinding) {
 			oBinding.filter([new Filter("status", FilterOperator.EQ, "Active")]);
@@ -102,59 +104,51 @@ export default class Dashboard extends BaseController {
 		const aSignals = (oDataModel.getProperty("/signals") || []) as SignalData[];
 
 		const iActiveFlows = aFlows.filter((f) => f.status === "Active").length;
-		const iInactiveFlows = aFlows.filter((f) => f.status === "Inactive").length;
 		const iTotalFlows = aFlows.length;
+		const iFlowsInUse = aFlows.filter((f) => f.inUse).length;
 
 		const aFlowMessageIds = new Set(aFlows.map((f) => f.messageId));
 		const iMessagesInUse = aMessages.filter((m) => aFlowMessageIds.has(m.messageId)).length;
 		const iEligibleMessages = aMessages.filter((m) => m.flowEligibility === "Eligible").length;
 		const iTotalMessages = aMessages.length;
 
+		const aFlowSignalIds = new Set(aFlows.map((f) => f.signalId));
+		const iTriggersInUse = aSignals.filter((s) => aFlowSignalIds.has(s.signalId)).length;
 		const iEligibleSignals = aSignals.filter((s) => s.flowEligibility === "Eligible").length;
 		const iTotalSignals = aSignals.length;
 
-		// Build recent activity list
-		const aFlowActivities: ActivityItem[] = aFlows.map((f) => ({
-			icon: "sap-icon://process",
-			sender: f.createdBy,
-			text: `Created engagement flow "${f.flowName}" (${f.lineOfBusiness})`,
-			timestamp: this.formatter.formatDate(f.createdOn),
-			sortDate: f.createdOn
-		}));
+		// Recent messages sorted by date (most recent first)
+		const aRecentMessages = [...aMessages]
+			.sort((a, b) => b.createdOn.localeCompare(a.createdOn))
+			.slice(0, 5);
 
-		const aMessageActivities: ActivityItem[] = aMessages.map((m) => ({
-			icon: "sap-icon://email",
-			sender: m.createdBy,
-			text: `Created message "${m.messageName}" (${m.language})`,
-			timestamp: this.formatter.formatDate(m.createdOn),
-			sortDate: m.createdOn
-		}));
-
-		const aSignalActivities: ActivityItem[] = aSignals.map((s) => ({
-			icon: "sap-icon://alert",
-			sender: s.createdBy,
-			text: `Created signal "${s.signalName}" (${s.lineOfBusiness})`,
-			timestamp: this.formatter.formatDate(s.createdOn),
-			sortDate: s.createdOn
-		}));
-
-		const aRecentActivity = aFlowActivities
-			.concat(aMessageActivities)
-			.concat(aSignalActivities)
-			.sort((a, b) => b.sortDate.localeCompare(a.sortDate))
+		// Most used triggers: count how many flows use each signal, sort descending
+		const mSignalFlowCount: Record<string, number> = {};
+		aFlows.forEach((f) => {
+			if (f.signalId) {
+				mSignalFlowCount[f.signalId] = (mSignalFlowCount[f.signalId] || 0) + 1;
+			}
+		});
+		const aMostUsedTriggers = aSignals
+			.filter((s) => mSignalFlowCount[s.signalId])
+			.map((s) => ({ ...s, flowCount: mSignalFlowCount[s.signalId] }))
+			.sort((a, b) => b.flowCount - a.flowCount)
 			.slice(0, 5);
 
 		const oDashboardModel = this.getView().getModel("dashboardModel") as JSONModel;
 		oDashboardModel.setData({
-			activeFlows: iActiveFlows,
-			inactiveFlows: iInactiveFlows,
+			greeting: this._getGreeting(),
 			totalFlows: iTotalFlows,
+			activeFlows: iActiveFlows,
+			flowsInUse: iFlowsInUse,
+			totalMessages: iTotalMessages,
 			messagesInUse: iMessagesInUse,
 			eligibleMessages: iEligibleMessages,
-			totalMessages: iTotalMessages,
-			eligibleSignals: iEligibleSignals,
 			totalSignals: iTotalSignals,
-			recentActivity: aRecentActivity
+			triggersInUse: iTriggersInUse,
+			eligibleSignals: iEligibleSignals,
+			recentMessages: aRecentMessages,
+			mostUsedTriggers: aMostUsedTriggers
 		});
 	}
 
@@ -166,42 +160,30 @@ export default class Dashboard extends BaseController {
 		}
 	}
 
-	public onSelectionChange(oEvent: Table$SelectionChangeEvent): void {
-		const bSelected = !!oEvent.getParameter("listItem")?.getSelected();
-		(this.byId("btnDashDeactivate") as Button).setEnabled(bSelected);
-	}
-
-	public onDeactivate(): void {
-		const oTable = this.byId("activeFlowsTable") as Table;
-		const oItem = oTable.getSelectedItem() as ColumnListItem;
-		if (!oItem) return;
-
+	public onFlowPress(oEvent: { getSource: () => ColumnListItem }): void {
+		const oItem = oEvent.getSource();
 		const oContext = oItem.getBindingContext("data");
-		const sName = oContext.getProperty("flowName") as string;
+		if (!oContext) return;
 
-		MessageBox.confirm(
-			`Are you sure you want to deactivate "${sName}"?`,
-			{
-				title: "Deactivate Engagement Flow",
-				onClose: (sAction: string) => {
-					if (sAction === MessageBox.Action.OK) {
-						const oModel = this.getView().getModel("data") as JSONModel;
-						const sPath = oContext.getPath();
-						oModel.setProperty(sPath + "/status", "Inactive");
-						oTable.removeSelections(true);
-						(this.byId("btnDashDeactivate") as Button).setEnabled(false);
-						MessageToast.show(`"${sName}" deactivated.`);
-						this._computeDashboardData();
-					}
-				}
-			}
-		);
-	}
-
-	public onFlowPress(oEvent: ListBase$ItemPressEvent): void {
-		const oItem = oEvent.getParameter("listItem") as ColumnListItem;
-		const oContext = oItem.getBindingContext("data");
 		const sFlowId = oContext.getProperty("flowId") as string;
-		this.getRouter().navTo("engagementFlowEdit", { flowId: sFlowId });
+		this.getRouter().navTo("v2EngagementFlowDisplay", { flowId: sFlowId });
+	}
+
+	public onMessagePress(oEvent: { getSource: () => ColumnListItem }): void {
+		const oItem = oEvent.getSource();
+		const oContext = oItem.getBindingContext("dashboardModel");
+		if (!oContext) return;
+
+		const sMessageId = oContext.getProperty("messageId") as string;
+		this.getRouter().navTo("v2MessageDisplay", { messageId: sMessageId });
+	}
+
+	public onTriggerPress(oEvent: { getSource: () => ColumnListItem }): void {
+		const oItem = oEvent.getSource();
+		const oContext = oItem.getBindingContext("dashboardModel");
+		if (!oContext) return;
+
+		const sSignalId = oContext.getProperty("signalId") as string;
+		this.getRouter().navTo("v2SignalDisplay", { signalId: sSignalId });
 	}
 }

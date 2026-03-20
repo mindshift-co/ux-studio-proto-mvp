@@ -45,6 +45,7 @@ export default class V2EngagementFlows extends BaseController {
 	private onDisplayMatched(oEvent: Event): void {
 		const sFlowId = (oEvent.getParameter("arguments") as { flowId: string }).flowId;
 		this.setLayout("TwoColumnsMidExpanded");
+		this.getListController().setActiveItemId(sFlowId);
 		this.getObjectController().initDisplay(sFlowId);
 	}
 

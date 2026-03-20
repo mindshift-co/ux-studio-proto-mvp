@@ -79,7 +79,8 @@
 					</Column>
 				</columns>
 				<items>
-					<ColumnListItem type="Navigation" press=".onRowPress">
+					<ColumnListItem type="Navigation" press=".onRowPress"
+						highlight="{= ${data>messageId} === ${listState>/activeItemId} ? 'Information' : 'None' }">
 						<cells>
 							<ObjectIdentifier title="{data>messageName}" />
 							<Text text="{

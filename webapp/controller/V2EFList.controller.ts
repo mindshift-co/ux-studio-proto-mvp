@@ -23,16 +23,39 @@ interface EngagementFlow {
 	inUse: boolean;
 }
 
+interface Message {
+	messageId: string;
+	messageName: string;
+	flowEligibility: string;
+}
+
+interface Signal {
+	signalId: string;
+	signalName: string;
+	flowEligibility: string;
+}
+
 /**
  * @namespace com.sap.orchestrationstudio.controller
  */
 export default class V2EFList extends BaseController {
+	public onInit(): void {
+		const oListState = new JSONModel({ activeItemId: "" });
+		this.getView().setModel(oListState, "listState");
+	}
+
 	public onRouteMatched(): void {
 		const oTable = this.byId("v2EfTable") as Table;
 		if (oTable) {
 			oTable.removeSelections(true);
 		}
 		this.setButtonsEnabled(false);
+		this.setActiveItemId("");
+	}
+
+	public setActiveItemId(sId: string): void {
+		const oModel = this.getView().getModel("listState") as JSONModel;
+		oModel.setProperty("/activeItemId", sId);
 	}
 
 	public resetSelection(): void {
@@ -139,6 +162,39 @@ export default class V2EFList extends BaseController {
 		const oTable = this.byId("v2EfTable") as Table;
 		const aItems = oTable.getSelectedItems();
 		if (aItems.length === 0) return;
+
+		if (sNewStatus === "Active") {
+			const oModel = this.getView().getModel("data") as JSONModel;
+			const aMessages = oModel.getProperty("/messages") as Message[];
+			const aSignals = oModel.getProperty("/signals") as Signal[];
+			const aBlocked: string[] = [];
+
+			aItems.forEach((oItem) => {
+				const oCtx = oItem.getBindingContext("data");
+				const sFlowName = oCtx.getProperty("flowName") as string;
+				const sMessageId = oCtx.getProperty("messageId") as string;
+				const sSignalId = oCtx.getProperty("signalId") as string;
+				const oMsg = aMessages.find((m) => m.messageId === sMessageId);
+				const oSig = aSignals.find((s) => s.signalId === sSignalId);
+				const bMsgOk = !sMessageId || (oMsg && oMsg.flowEligibility === "Eligible");
+				const bSigOk = !sSignalId || (oSig && oSig.flowEligibility === "Eligible");
+
+				if (!bMsgOk || !bSigOk) {
+					const aReasons: string[] = [];
+					if (!bMsgOk) aReasons.push(`message "${oMsg?.messageName}"`);
+					if (!bSigOk) aReasons.push(`trigger "${oSig?.signalName}"`);
+					aBlocked.push(`"${sFlowName}" (${aReasons.join(", ")} not eligible)`);
+				}
+			});
+
+			if (aBlocked.length > 0) {
+				MessageBox.error(
+					`Cannot activate. The following flows have ineligible components:\n\n${aBlocked.join("\n")}\n\nMark the affected items as eligible before activating.`,
+					{ title: "Cannot Activate" }
+				);
+				return;
+			}
+		}
 
 		const sAction = sNewStatus === "Active" ? "activate" : "deactivate";
 		const sTitle = sNewStatus === "Active" ? "Activate Engagement Flow" : "Deactivate Engagement Flow";

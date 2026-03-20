@@ -118,12 +118,12 @@
 					"target": "messages"
 				},
 				{
-					"pattern": "library/signals",
+					"pattern": "library/triggers",
 					"name": "v2Signals",
 					"target": "signals"
 				},
 				{
-					"pattern": "library/signals/{signalId}",
+					"pattern": "library/triggers/{signalId}",
 					"name": "v2SignalDisplay",
 					"target": "signals"
 				}

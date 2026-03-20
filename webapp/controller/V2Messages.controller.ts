@@ -41,6 +41,7 @@ export default class V2Messages extends BaseController {
 	private onDisplayMatched(oEvent: Event): void {
 		const sMessageId = (oEvent.getParameter("arguments") as { messageId: string }).messageId;
 		this.setLayout("TwoColumnsMidExpanded");
+		this.getListController().setActiveItemId(sMessageId);
 		this.getDetailController().initDisplay(sMessageId);
 	}
 

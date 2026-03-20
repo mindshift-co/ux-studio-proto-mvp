@@ -96,6 +96,8 @@ export default {
 				return "Success";
 			case "Inactive":
 				return "None";
+			case "Error":
+				return "Error";
 			default:
 				return "None";
 		}

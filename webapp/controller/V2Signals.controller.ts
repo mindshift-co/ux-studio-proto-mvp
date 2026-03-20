@@ -41,6 +41,7 @@ export default class V2Signals extends BaseController {
 	private onDisplayMatched(oEvent: Event): void {
 		const sSignalId = (oEvent.getParameter("arguments") as { signalId: string }).signalId;
 		this.setLayout("TwoColumnsMidExpanded");
+		this.getListController().setActiveItemId(sSignalId);
 		this.getDetailController().initDisplay(sSignalId);
 	}
 

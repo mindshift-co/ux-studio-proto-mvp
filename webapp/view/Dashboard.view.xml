@@ -3,199 +3,254 @@
 	xmlns="sap.m"
 	xmlns:mvc="sap.ui.core.mvc"
 	xmlns:core="sap.ui.core"
+	xmlns:layout="sap.ui.layout"
 	core:require="{
 		formatter: 'com/sap/orchestrationstudio/model/formatter'
 	}">
 
 	<ScrollContainer id="dashboardPage" height="100%" vertical="true" horizontal="false" class="osDashboardPage">
-		<!-- Summary Tiles -->
-			<FlexBox direction="Row" wrap="Wrap" class="sapUiSmallMarginTop sapUiSmallMarginBottom" renderType="Bare">
-				<GenericTile
-					header="{i18n>dashboardTileActiveFlows}"
-					subheader="{i18n>dashboardTileSubEngagementFlows}"
-					frameType="OneByOne"
-					press=".onTilePress">
-					<customData>
-						<core:CustomData key="navTarget" value="engagementFlows" />
-					</customData>
-					<tileContent>
-						<TileContent>
-							<content>
-								<NumericContent
-									value="{dashboardModel>/activeFlows}"
-									scale="/{dashboardModel>/totalFlows}"
-									icon="sap-icon://process"
-									valueColor="Good" />
-							</content>
-						</TileContent>
-					</tileContent>
-				</GenericTile>
-				<GenericTile
-					header="{i18n>dashboardTileInactiveFlows}"
-					subheader="{i18n>dashboardTileSubEngagementFlows}"
-					frameType="OneByOne"
-					class="sapUiTinyMarginBegin"
-					press=".onTilePress">
-					<customData>
-						<core:CustomData key="navTarget" value="engagementFlows" />
-					</customData>
-					<tileContent>
-						<TileContent>
-							<content>
-								<NumericContent
-									value="{dashboardModel>/inactiveFlows}"
-									scale="/{dashboardModel>/totalFlows}"
-									icon="sap-icon://lateness"
-									valueColor="Neutral" />
-							</content>
-						</TileContent>
-					</tileContent>
-				</GenericTile>
-				<GenericTile
-					header="{i18n>dashboardTileMessagesInUse}"
-					subheader="{i18n>dashboardTileSubMessages}"
-					frameType="OneByOne"
-					class="sapUiTinyMarginBegin"
-					press=".onTilePress">
-					<customData>
-						<core:CustomData key="navTarget" value="messages" />
-					</customData>
-					<tileContent>
-						<TileContent>
-							<content>
-								<NumericContent
-									value="{dashboardModel>/messagesInUse}"
-									scale="/{dashboardModel>/totalMessages}"
-									icon="sap-icon://email"
-									valueColor="Good" />
-							</content>
-						</TileContent>
-					</tileContent>
-				</GenericTile>
-				<GenericTile
-					header="{i18n>dashboardTileEligibleMessages}"
-					subheader="{i18n>dashboardTileSubMessages}"
-					frameType="OneByOne"
-					class="sapUiTinyMarginBegin"
-					press=".onTilePress">
-					<customData>
-						<core:CustomData key="navTarget" value="messages" />
-					</customData>
-					<tileContent>
-						<TileContent>
-							<content>
-								<NumericContent
-									value="{dashboardModel>/eligibleMessages}"
-									scale="/{dashboardModel>/totalMessages}"
-									icon="sap-icon://accept"
-									valueColor="Good" />
-							</content>
-						</TileContent>
-					</tileContent>
-				</GenericTile>
-				<GenericTile
-					header="{i18n>dashboardTileEligibleSignals}"
-					subheader="{i18n>dashboardTileSubSignals}"
-					frameType="OneByOne"
-					class="sapUiTinyMarginBegin"
-					press=".onTilePress">
-					<customData>
-						<core:CustomData key="navTarget" value="signals" />
-					</customData>
-					<tileContent>
-						<TileContent>
-							<content>
-								<NumericContent
-									value="{dashboardModel>/eligibleSignals}"
-									scale="/{dashboardModel>/totalSignals}"
-									icon="sap-icon://alert"
-									valueColor="Good" />
-							</content>
-						</TileContent>
-					</tileContent>
-				</GenericTile>
-			</FlexBox>
+		<!-- Greeting -->
+		<layout:Grid defaultSpan="XL12 L12 M12 S12" class="sapUiSmallMarginBottom">
+			<VBox class="osGreetingSection">
+				<Title text="{dashboardModel>/greeting}" level="H1" class="osGreetingTitle" />
+				<Text text="{i18n>dashboardGreetingSubtext}" class="osGreetingSubtext" />
+			</VBox>
+		</layout:Grid>
 
-			<!-- Recent Activity -->
-			<Panel headerText="{i18n>dashboardRecentActivity}" class="sapUiSmallMarginTop sapUiSmallMarginBottom">
-				<List items="{dashboardModel>/recentActivity}" showNoData="false">
-					<FeedListItem
-						icon="{dashboardModel>icon}"
-						sender="{dashboardModel>sender}"
-						text="{dashboardModel>text}"
-						timestamp="{dashboardModel>timestamp}"
-						showIcon="true" />
-				</List>
-			</Panel>
+		<!-- Summary Tiles — grouped: Flows x2, Messages x2, Triggers x2 -->
+		<layout:Grid defaultSpan="XL2 L4 M4 S6" class="sapUiSmallMarginBottom">
+			<GenericTile
+				header="{i18n>dashboardTileActiveFlows}"
+				subheader="{i18n>dashboardTileSubEngagementFlows}"
+				frameType="OneByOne"
+				class="osTileFullWidth"
+				press=".onTilePress">
+				<customData>
+					<core:CustomData key="navTarget" value="v2EngagementFlows" />
+				</customData>
+				<tileContent>
+					<TileContent>
+						<content>
+							<NumericContent
+								value="{dashboardModel>/activeFlows}"
+								scale="/{dashboardModel>/totalFlows}"
+								valueColor="Good" />
+						</content>
+					</TileContent>
+				</tileContent>
+			</GenericTile>
+			<GenericTile
+				header="{i18n>dashboardTileFlowsInUse}"
+				subheader="{i18n>dashboardTileSubEngagementFlows}"
+				frameType="OneByOne"
+				class="osTileFullWidth"
+				press=".onTilePress">
+				<customData>
+					<core:CustomData key="navTarget" value="v2EngagementFlows" />
+				</customData>
+				<tileContent>
+					<TileContent>
+						<content>
+							<NumericContent
+								value="{dashboardModel>/flowsInUse}"
+								scale="/{dashboardModel>/totalFlows}"
+								valueColor="Neutral" />
+						</content>
+					</TileContent>
+				</tileContent>
+			</GenericTile>
+			<GenericTile
+				header="{i18n>dashboardTileMessagesInUse}"
+				subheader="{i18n>dashboardTileSubMessages}"
+				frameType="OneByOne"
+				class="osTileFullWidth"
+				press=".onTilePress">
+				<customData>
+					<core:CustomData key="navTarget" value="v2Messages" />
+				</customData>
+				<tileContent>
+					<TileContent>
+						<content>
+							<NumericContent
+								value="{dashboardModel>/messagesInUse}"
+								scale="/{dashboardModel>/totalMessages}"
+								valueColor="Good" />
+						</content>
+					</TileContent>
+				</tileContent>
+			</GenericTile>
+			<GenericTile
+				header="{i18n>dashboardTileEligibleMessages}"
+				subheader="{i18n>dashboardTileSubMessages}"
+				frameType="OneByOne"
+				class="osTileFullWidth"
+				press=".onTilePress">
+				<customData>
+					<core:CustomData key="navTarget" value="v2Messages" />
+				</customData>
+				<tileContent>
+					<TileContent>
+						<content>
+							<NumericContent
+								value="{dashboardModel>/eligibleMessages}"
+								scale="/{dashboardModel>/totalMessages}"
+								valueColor="Good" />
+						</content>
+					</TileContent>
+				</tileContent>
+			</GenericTile>
+			<GenericTile
+				header="{i18n>dashboardTileTriggersInUse}"
+				subheader="{i18n>dashboardTileSubSignals}"
+				frameType="OneByOne"
+				class="osTileFullWidth"
+				press=".onTilePress">
+				<customData>
+					<core:CustomData key="navTarget" value="v2Signals" />
+				</customData>
+				<tileContent>
+					<TileContent>
+						<content>
+							<NumericContent
+								value="{dashboardModel>/triggersInUse}"
+								scale="/{dashboardModel>/totalSignals}"
+								valueColor="Good" />
+						</content>
+					</TileContent>
+				</tileContent>
+			</GenericTile>
+			<GenericTile
+				header="{i18n>dashboardTileEligibleSignals}"
+				subheader="{i18n>dashboardTileSubSignals}"
+				frameType="OneByOne"
+				class="osTileFullWidth"
+				press=".onTilePress">
+				<customData>
+					<core:CustomData key="navTarget" value="v2Signals" />
+				</customData>
+				<tileContent>
+					<TileContent>
+						<content>
+							<NumericContent
+								value="{dashboardModel>/eligibleSignals}"
+								scale="/{dashboardModel>/totalSignals}"
+								valueColor="Good" />
+						</content>
+					</TileContent>
+				</tileContent>
+			</GenericTile>
+		</layout:Grid>
 
-			<!-- Active Engagement Flows Table -->
-			<Panel headerText="{i18n>dashboardActiveFlows}" class="sapUiSmallMarginTop sapUiSmallMarginBottom">
+		<!-- Active Engagement Flows -->
+		<layout:Grid defaultSpan="XL12 L12 M12 S12" class="sapUiMediumMarginTop sapUiSmallMarginBottom">
+			<VBox>
+				<Title text="{i18n>dashboardActiveFlows}" level="H2" class="sapUiTinyMarginBottom" />
 				<Table
-					id="activeFlowsTable"
-					fixedLayout="true"
-					items="{
-						path: 'data>/engagementFlows',
-						sorter: { path: 'createdOn', descending: true }
-					}"
-					mode="SingleSelectLeft"
-					selectionChange=".onSelectionChange"
-					itemPress=".onFlowPress">
-					<headerToolbar>
-						<OverflowToolbar>
-							<Title text="{i18n>dashboardActiveFlows}" level="H3" />
-							<ToolbarSpacer />
-							<Button
-								id="btnDashDeactivate"
-								text="{i18n>efDeactivate}"
-								icon="sap-icon://decline"
-								enabled="false"
-								press=".onDeactivate" />
-						</OverflowToolbar>
-					</headerToolbar>
+				id="activeFlowsTable"
+				fixedLayout="false"
+				items="{
+					path: 'data>/engagementFlows',
+					sorter: { path: 'createdOn', descending: true }
+				}"
+				noDataText="{i18n>efNoData}"
+				class="sapUiSizeCozy">
+				<columns>
+					<Column>
+						<Text text="{i18n>efColName}" />
+					</Column>
+					<Column minScreenWidth="Large" demandPopin="true">
+						<Text text="{i18n>efColMessage}" />
+					</Column>
+					<Column width="8rem" minScreenWidth="Large" demandPopin="true">
+						<Text text="{i18n>efColLoB}" />
+					</Column>
+					<Column minScreenWidth="Large" demandPopin="true">
+						<Text text="{i18n>efColSignal}" />
+					</Column>
+				</columns>
+				<items>
+					<ColumnListItem type="Navigation" press=".onFlowPress">
+						<cells>
+							<ObjectIdentifier title="{data>flowName}" />
+							<Text text="{data>messageName}" />
+							<Text text="{data>lineOfBusiness}" />
+							<Text text="{data>signalName}" />
+						</cells>
+					</ColumnListItem>
+				</items>
+			</Table>
+			</VBox>
+		</layout:Grid>
+
+		<!-- Bottom row: Recently Added Messages + Most Used Triggers -->
+		<layout:Grid defaultSpan="XL6 L6 M12 S12" class="sapUiMediumMarginTop sapUiSmallMarginBottom">
+			<VBox>
+				<Title text="{i18n>dashboardRecentMessages}" level="H2" class="sapUiTinyMarginBottom" />
+				<Table
+					items="{dashboardModel>/recentMessages}"
+					fixedLayout="false"
+					noDataText="{i18n>msgNoData}"
+					class="sapUiSizeCozy">
 					<columns>
 						<Column>
-							<Text text="{i18n>efColName}" />
+							<Text text="{i18n>msgColName}" />
 						</Column>
-						<Column>
-							<Text text="{i18n>efColMessage}" />
+						<Column width="7rem">
+							<Text text="{i18n>msgColLanguage}" />
 						</Column>
-						<Column>
-							<Text text="{i18n>efColSignal}" />
-						</Column>
-						<Column>
-							<Text text="{i18n>efColLoB}" />
-						</Column>
-						<Column>
-							<Text text="{i18n>efColCreatedOn}" />
-						</Column>
-						<Column>
-							<Text text="{i18n>efColCreatedBy}" />
-						</Column>
-						<Column>
-							<Text text="{i18n>efColStatus}" />
+						<Column width="8rem" hAlign="End">
+							<Text text="{i18n>efLabelCreatedOn}" />
 						</Column>
 					</columns>
 					<items>
-						<ColumnListItem type="Navigation" press=".onFlowPress">
-							<Text text="{data>flowName}" />
-							<Text text="{data>messageName}" />
-							<Text text="{data>signalName}" />
-							<Text text="{data>lineOfBusiness}" />
-							<Text text="{
-								path: 'data>createdOn',
-								formatter: 'formatter.formatDate'
-							}" />
-							<Text text="{data>createdBy}" />
-							<ObjectStatus
-								text="{data>status}"
-								state="{
-									path: 'data>status',
-									formatter: 'formatter.formatFlowStatusState'
+						<ColumnListItem type="Navigation" press=".onMessagePress">
+							<cells>
+								<ObjectIdentifier title="{dashboardModel>messageName}" />
+								<Text text="{
+									path: 'dashboardModel>language',
+									formatter: 'formatter.formatLanguage'
 								}" />
+								<Text text="{
+									path: 'dashboardModel>createdOn',
+									formatter: 'formatter.formatDate'
+								}" />
+							</cells>
 						</ColumnListItem>
 					</items>
 				</Table>
-			</Panel>
+			</VBox>
+			<VBox>
+				<Title text="{i18n>dashboardMostUsedTriggers}" level="H2" class="sapUiTinyMarginBottom" />
+				<Table
+					items="{dashboardModel>/mostUsedTriggers}"
+					fixedLayout="false"
+					noDataText="{i18n>sigNoData}"
+					class="sapUiSizeCozy">
+					<columns>
+						<Column>
+							<Text text="{i18n>sigColName}" />
+						</Column>
+						<Column width="8rem">
+							<Text text="{i18n>sigColLoB}" />
+						</Column>
+						<Column width="5rem" hAlign="Center">
+							<Text text="{i18n>dashboardColFlows}" />
+						</Column>
+					</columns>
+					<items>
+						<ColumnListItem type="Navigation" press=".onTriggerPress">
+							<cells>
+								<ObjectIdentifier title="{dashboardModel>signalName}" />
+								<Text text="{dashboardModel>lineOfBusiness}" />
+								<ObjectStatus
+									text="{dashboardModel>flowCount}"
+									state="Success" />
+							</cells>
+						</ColumnListItem>
+					</items>
+				</Table>
+			</VBox>
+		</layout:Grid>
 	</ScrollContainer>
 
 </mvc:View>

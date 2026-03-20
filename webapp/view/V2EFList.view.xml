@@ -33,6 +33,7 @@
 							<core:Item key="" text="{i18n>efFilterAll}" />
 							<core:Item key="Active" text="Active" />
 							<core:Item key="Inactive" text="Inactive" />
+							<core:Item key="Error" text="Error" />
 						</Select>
 					</VBox>
 					<VBox>
@@ -88,7 +89,8 @@
 					</Column>
 				</columns>
 				<items>
-					<ColumnListItem type="Navigation" press=".onRowPress">
+					<ColumnListItem type="Navigation" press=".onRowPress"
+						highlight="{= ${data>flowId} === ${listState>/activeItemId} ? 'Information' : 'None' }">
 						<cells>
 							<ObjectIdentifier title="{data>flowName}" />
 							<Text text="{data>messageName}" />

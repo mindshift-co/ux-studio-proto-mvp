@@ -71,19 +71,40 @@ export default class V2SignalDetail extends BaseController {
 	public onMarkNotEligible(): void {
 		const oDetailModel = this.getView().getModel("detailModel") as JSONModel;
 		const sName = oDetailModel.getProperty("/signalName") as string;
+		const aRelatedFlows = (oDetailModel.getProperty("/relatedFlows") || []) as EngagementFlow[];
 
-		MessageBox.confirm(
-			`Are you sure you want to mark "${sName}" as not eligible? It will no longer be available for new engagement flows.`,
-			{
-				title: "Mark As Not Eligible",
-				onClose: (sAction: string) => {
-					if (sAction === MessageBox.Action.OK) {
-						this.setEligibility("Not Eligible");
-						MessageToast.show("Trigger marked as not eligible.");
+		if (aRelatedFlows.length > 0) {
+			const sFlowNames = aRelatedFlows.map((f) => f.flowName).join(", ");
+			const sMessage = `"${sName}" is used by ${aRelatedFlows.length} engagement flow(s): ${sFlowNames}.\n\nMarking it as not eligible will set these flows to Error status. Do you want to proceed?`;
+
+			MessageBox.warning(
+				sMessage,
+				{
+					title: "Affected Engagement Flows",
+					actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+					emphasizedAction: MessageBox.Action.CANCEL,
+					onClose: (sAction: string) => {
+						if (sAction === MessageBox.Action.OK) {
+							this.setEligibility("Not Eligible");
+							MessageToast.show("Trigger marked as not eligible.");
+						}
 					}
 				}
-			}
-		);
+			);
+		} else {
+			MessageBox.confirm(
+				`Are you sure you want to mark "${sName}" as not eligible? It will no longer be available for new engagement flows.`,
+				{
+					title: "Mark As Not Eligible",
+					onClose: (sAction: string) => {
+						if (sAction === MessageBox.Action.OK) {
+							this.setEligibility("Not Eligible");
+							MessageToast.show("Trigger marked as not eligible.");
+						}
+					}
+				}
+			);
+		}
 	}
 
 	private setEligibility(sEligibility: string): void {
@@ -97,6 +118,17 @@ export default class V2SignalDetail extends BaseController {
 		if (iIndex >= 0) {
 			oDataModel.setProperty("/signals/" + iIndex + "/flowEligibility", sEligibility);
 			oDetailModel.setProperty("/flowEligibility", sEligibility);
+		}
+
+		if (sEligibility === "Not Eligible") {
+			const aFlows = oDataModel.getProperty("/engagementFlows") as EngagementFlow[];
+			aFlows.forEach((f, idx) => {
+				if (f.signalId === sSignalId) {
+					oDataModel.setProperty("/engagementFlows/" + idx + "/status", "Error");
+				}
+			});
+			const aRelatedFlows = aFlows.filter((f) => f.signalId === sSignalId);
+			oDetailModel.setProperty("/relatedFlows", aRelatedFlows);
 		}
 	}
 

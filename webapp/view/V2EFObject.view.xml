@@ -41,7 +41,7 @@
 						text="{i18n>efActivate}"
 						icon="sap-icon://media-play"
 						press=".onActivate"
-						visible="{= ${editModel>/mode} === 'display' &amp;&amp; ${editModel>/status} === 'Inactive'}" />
+						visible="{= ${editModel>/mode} === 'display' &amp;&amp; (${editModel>/status} === 'Inactive' || ${editModel>/status} === 'Error')}" />
 					<Button
 						text="{i18n>efDeactivate}"
 						icon="sap-icon://stop"
@@ -70,7 +70,15 @@
 				<uxap:subSections>
 					<uxap:ObjectPageSubSection>
 						<uxap:blocks>
-							<form:Form editable="{= ${editModel>/mode} !== 'display'}">
+							<VBox>
+								<MessageStrip
+									text="{editModel>/flowEligibilityWarning}"
+									type="Error"
+									showCloseButton="false"
+									showIcon="true"
+									class="sapUiTinyMarginTop sapUiTinyMarginBottom"
+									visible="{= !!${editModel>/flowEligibilityWarning} &amp;&amp; ${editModel>/flowEligibilityWarning} !== '' }" />
+								<form:Form editable="{= ${editModel>/mode} !== 'display'}">
 								<form:layout>
 									<form:ColumnLayout
 										columnsM="2"
@@ -159,6 +167,7 @@
 									</form:FormContainer>
 								</form:formContainers>
 							</form:Form>
+							</VBox>
 						</uxap:blocks>
 					</uxap:ObjectPageSubSection>
 				</uxap:subSections>
@@ -177,8 +186,19 @@
 								visible="{= ${editModel>/messageId} !== '' }" />
 						</uxap:actions>
 						<uxap:blocks>
-							<IllustratedMessage
-								illustrationType="sapIllus-NewMail"
+							<VBox>
+								<MessageStrip
+									text="This message is not eligible for engagement flows."
+									type="Error"
+									showCloseButton="false"
+									showIcon="true"
+									class="sapUiTinyMarginTop sapUiTinyMarginBottom"
+									visible="{= ${editModel>/messageIneligible} === true}">
+									<link>
+										<Link text="Mark as Eligible" press=".onMarkMessageEligible" />
+									</link>
+								</MessageStrip>
+								<IllustratedMessage
 								title="{i18n>efMessagePlaceholderTitle}"
 								description="{i18n>efMessagePlaceholderHint}"
 								illustrationSize="Spot"
@@ -234,6 +254,7 @@
 									</form:FormContainer>
 								</form:formContainers>
 							</form:Form>
+							</VBox>
 						</uxap:blocks>
 					</uxap:ObjectPageSubSection>
 				</uxap:subSections>
@@ -245,8 +266,20 @@
 				<uxap:subSections>
 					<uxap:ObjectPageSubSection>
 						<uxap:blocks>
-							<IllustratedMessage
-								illustrationType="sapIllus-BeforeSearch"
+							<VBox>
+								<MessageStrip
+									text="This trigger is not eligible for engagement flows."
+									type="Error"
+									showCloseButton="false"
+									showIcon="true"
+									class="sapUiTinyMarginTop sapUiTinyMarginBottom"
+									visible="{= ${editModel>/signalIneligible} === true}">
+									<link>
+										<Link text="Mark as Eligible" press=".onMarkSignalEligible" />
+									</link>
+								</MessageStrip>
+								<IllustratedMessage
+									illustrationType="sapIllus-BeforeSearch"
 								title="{i18n>efTriggerPlaceholderTitle}"
 								description="{i18n>efTriggerPlaceholderHint}"
 								illustrationSize="Spot"
@@ -289,6 +322,7 @@
 									</form:FormContainer>
 								</form:formContainers>
 							</form:Form>
+							</VBox>
 						</uxap:blocks>
 					</uxap:ObjectPageSubSection>
 				</uxap:subSections>
