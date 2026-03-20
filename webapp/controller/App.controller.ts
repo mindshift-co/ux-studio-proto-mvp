@@ -18,25 +18,16 @@ export default class App extends BaseController {
 		// Sync side nav selection with route changes
 		const oRouter = this.getRouter();
 		oRouter.getRoute("dashboard").attachPatternMatched(() => this.onRouteMatched("dashboard"), this);
-		oRouter.getRoute("engagementFlows").attachPatternMatched(() => this.onRouteMatched("engagementFlows"), this);
-		oRouter.getRoute("engagementFlowCreate").attachPatternMatched(() => this.onRouteMatched("engagementFlows"), this);
-		oRouter.getRoute("engagementFlowCreateFromMessage").attachPatternMatched(() => this.onRouteMatched("engagementFlows"), this);
-		oRouter.getRoute("engagementFlowCreateFromSignal").attachPatternMatched(() => this.onRouteMatched("engagementFlows"), this);
-		oRouter.getRoute("engagementFlowEdit").attachPatternMatched(() => this.onRouteMatched("engagementFlows"), this);
-		oRouter.getRoute("messages").attachPatternMatched(() => this.onRouteMatched("messages"), this);
-		oRouter.getRoute("signals").attachPatternMatched(() => this.onRouteMatched("signals"), this);
-
-		// V2 routes
-		oRouter.getRoute("v2EngagementFlows").attachPatternMatched(() => this.onRouteMatched("v2EngagementFlows"), this);
-		oRouter.getRoute("v2EngagementFlowDisplay").attachPatternMatched(() => this.onRouteMatched("v2EngagementFlows"), this);
-		oRouter.getRoute("v2EngagementFlowCreate").attachPatternMatched(() => this.onRouteMatched("v2EngagementFlows"), this);
-		oRouter.getRoute("v2EngagementFlowCreateFromMessage").attachPatternMatched(() => this.onRouteMatched("v2EngagementFlows"), this);
-		oRouter.getRoute("v2EngagementFlowCreateFromSignal").attachPatternMatched(() => this.onRouteMatched("v2EngagementFlows"), this);
-		oRouter.getRoute("v2EngagementFlowEdit").attachPatternMatched(() => this.onRouteMatched("v2EngagementFlows"), this);
-		oRouter.getRoute("v2Messages").attachPatternMatched(() => this.onRouteMatched("v2Messages"), this);
-		oRouter.getRoute("v2MessageDisplay").attachPatternMatched(() => this.onRouteMatched("v2Messages"), this);
-		oRouter.getRoute("v2Signals").attachPatternMatched(() => this.onRouteMatched("v2Signals"), this);
-		oRouter.getRoute("v2SignalDisplay").attachPatternMatched(() => this.onRouteMatched("v2Signals"), this);
+		oRouter.getRoute("v2EngagementFlows").attachPatternMatched(() => this.onRouteMatched("engagementFlows"), this);
+		oRouter.getRoute("v2EngagementFlowDisplay").attachPatternMatched(() => this.onRouteMatched("engagementFlows"), this);
+		oRouter.getRoute("v2EngagementFlowCreate").attachPatternMatched(() => this.onRouteMatched("engagementFlows"), this);
+		oRouter.getRoute("v2EngagementFlowCreateFromMessage").attachPatternMatched(() => this.onRouteMatched("engagementFlows"), this);
+		oRouter.getRoute("v2EngagementFlowCreateFromSignal").attachPatternMatched(() => this.onRouteMatched("engagementFlows"), this);
+		oRouter.getRoute("v2EngagementFlowEdit").attachPatternMatched(() => this.onRouteMatched("engagementFlows"), this);
+		oRouter.getRoute("v2Messages").attachPatternMatched(() => this.onRouteMatched("messages"), this);
+		oRouter.getRoute("v2MessageDisplay").attachPatternMatched(() => this.onRouteMatched("messages"), this);
+		oRouter.getRoute("v2Signals").attachPatternMatched(() => this.onRouteMatched("signals"), this);
+		oRouter.getRoute("v2SignalDisplay").attachPatternMatched(() => this.onRouteMatched("signals"), this);
 	}
 
 	private onRouteMatched(sKey: string): void {
@@ -57,21 +48,12 @@ export default class App extends BaseController {
 				this.getRouter().navTo("dashboard");
 				break;
 			case "engagementFlows":
-				this.getRouter().navTo("engagementFlows");
-				break;
-			case "messages":
-				this.getRouter().navTo("messages");
-				break;
-			case "signals":
-				this.getRouter().navTo("signals");
-				break;
-			case "v2EngagementFlows":
 				this.getRouter().navTo("v2EngagementFlows");
 				break;
-			case "v2Messages":
+			case "messages":
 				this.getRouter().navTo("v2Messages");
 				break;
-			case "v2Signals":
+			case "signals":
 				this.getRouter().navTo("v2Signals");
 				break;
 			default:

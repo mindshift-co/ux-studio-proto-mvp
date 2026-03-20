@@ -79,88 +79,53 @@
 				},
 				{
 					"pattern": "engagement-flows",
-					"name": "engagementFlows",
+					"name": "v2EngagementFlows",
 					"target": "engagementFlows"
 				},
 				{
 					"pattern": "engagement-flows/create",
-					"name": "engagementFlowCreate",
-					"target": "engagementFlowObject"
+					"name": "v2EngagementFlowCreate",
+					"target": "engagementFlows"
 				},
 				{
 					"pattern": "engagement-flows/create/{messageId}",
-					"name": "engagementFlowCreateFromMessage",
-					"target": "engagementFlowObject"
+					"name": "v2EngagementFlowCreateFromMessage",
+					"target": "engagementFlows"
 				},
 				{
 					"pattern": "engagement-flows/create-from-signal/{signalId}",
-					"name": "engagementFlowCreateFromSignal",
-					"target": "engagementFlowObject"
+					"name": "v2EngagementFlowCreateFromSignal",
+					"target": "engagementFlows"
+				},
+				{
+					"pattern": "engagement-flows/{flowId}",
+					"name": "v2EngagementFlowDisplay",
+					"target": "engagementFlows"
 				},
 				{
 					"pattern": "engagement-flows/{flowId}/edit",
-					"name": "engagementFlowEdit",
-					"target": "engagementFlowObject"
+					"name": "v2EngagementFlowEdit",
+					"target": "engagementFlows"
 				},
 				{
 					"pattern": "library/messages",
-					"name": "messages",
+					"name": "v2Messages",
+					"target": "messages"
+				},
+				{
+					"pattern": "library/messages/{messageId}",
+					"name": "v2MessageDisplay",
 					"target": "messages"
 				},
 				{
 					"pattern": "library/signals",
-					"name": "signals",
+					"name": "v2Signals",
 					"target": "signals"
 				},
 				{
-					"pattern": "v2/engagement-flows",
-					"name": "v2EngagementFlows",
-					"target": "v2EngagementFlows"
-				},
-				{
-					"pattern": "v2/engagement-flows/create",
-					"name": "v2EngagementFlowCreate",
-					"target": "v2EngagementFlows"
-				},
-				{
-					"pattern": "v2/engagement-flows/create/{messageId}",
-					"name": "v2EngagementFlowCreateFromMessage",
-					"target": "v2EngagementFlows"
-				},
-				{
-					"pattern": "v2/engagement-flows/create-from-signal/{signalId}",
-					"name": "v2EngagementFlowCreateFromSignal",
-					"target": "v2EngagementFlows"
-				},
-				{
-					"pattern": "v2/engagement-flows/{flowId}",
-					"name": "v2EngagementFlowDisplay",
-					"target": "v2EngagementFlows"
-				},
-				{
-					"pattern": "v2/engagement-flows/{flowId}/edit",
-					"name": "v2EngagementFlowEdit",
-					"target": "v2EngagementFlows"
-				},
-				{
-					"pattern": "v2/library/messages",
-					"name": "v2Messages",
-					"target": "v2Messages"
-				},
-				{
-					"pattern": "v2/library/messages/{messageId}",
-					"name": "v2MessageDisplay",
-					"target": "v2Messages"
-				},
-				{
-					"pattern": "v2/library/signals",
-					"name": "v2Signals",
-					"target": "v2Signals"
-				},
-				{
-					"pattern": "v2/library/signals/{signalId}",
+					"pattern": "library/signals/{signalId}",
 					"name": "v2SignalDisplay",
-					"target": "v2Signals"
+					"target": "signals"
 				}
 			],
 			"targets": {
@@ -170,30 +135,14 @@
 				},
 				"engagementFlows": {
 					"id": "engagementFlows",
-					"name": "EngagementFlows"
-				},
-				"engagementFlowObject": {
-					"id": "engagementFlowObject",
-					"name": "EngagementFlowObject"
+					"name": "V2EngagementFlows"
 				},
 				"messages": {
 					"id": "messages",
-					"name": "Messages"
+					"name": "V2Messages"
 				},
 				"signals": {
 					"id": "signals",
-					"name": "Signals"
-				},
-				"v2EngagementFlows": {
-					"id": "v2EngagementFlows",
-					"name": "V2EngagementFlows"
-				},
-				"v2Messages": {
-					"id": "v2Messages",
-					"name": "V2Messages"
-				},
-				"v2Signals": {
-					"id": "v2Signals",
 					"name": "V2Signals"
 				}
 			}
