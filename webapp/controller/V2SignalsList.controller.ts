@@ -47,11 +47,6 @@ export default class V2SignalsList extends BaseController {
 			aFilters.push(new Filter("signalName", FilterOperator.Contains, sQuery));
 		}
 
-		const sLoB = (this.byId("v2SigLoBFilter") as Select).getSelectedKey();
-		if (sLoB) {
-			aFilters.push(new Filter("lineOfBusiness", FilterOperator.EQ, sLoB));
-		}
-
 		const sEligibility = (this.byId("v2SigEligibilityFilter") as Select).getSelectedKey();
 		if (sEligibility) {
 			aFilters.push(new Filter("flowEligibility", FilterOperator.EQ, sEligibility));

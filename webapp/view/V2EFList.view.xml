@@ -18,22 +18,14 @@
 		</f:title>
 		<f:header>
 			<f:DynamicPageHeader pinnable="true">
-				<HBox wrap="Wrap" class="sapUiSmallMarginBottom">
-					<VBox class="sapUiSmallMarginEnd">
+				<HBox wrap="Wrap" class="osFilterBar">
+					<VBox class="osFilterSearch">
 						<Label text="{i18n>efFilterName}" />
 						<SearchField
 							id="v2EfSearchField"
-							width="16rem"
+							width="100%"
 							search=".onFilter"
 							liveChange=".onFilter" />
-					</VBox>
-					<VBox class="sapUiSmallMarginEnd">
-						<Label text="{i18n>efFilterLoB}" />
-						<Select id="v2EfLoBFilter" change=".onFilter" width="12rem">
-							<core:Item key="" text="{i18n>efFilterAll}" />
-							<core:Item key="Sales Cloud" text="Sales Cloud" />
-							<core:Item key="Services Cloud" text="Services Cloud" />
-						</Select>
 					</VBox>
 					<VBox>
 						<Label text="{i18n>efFilterStatus}" />
@@ -41,6 +33,14 @@
 							<core:Item key="" text="{i18n>efFilterAll}" />
 							<core:Item key="Active" text="Active" />
 							<core:Item key="Inactive" text="Inactive" />
+						</Select>
+					</VBox>
+					<VBox>
+						<Label text="{i18n>efFilterInUse}" />
+						<Select id="v2EfInUseFilter" change=".onFilter" width="10rem">
+							<core:Item key="" text="{i18n>efFilterAll}" />
+							<core:Item key="In Use" text="In Use" />
+							<core:Item key="Not In Use" text="Not In Use" />
 						</Select>
 					</VBox>
 				</HBox>

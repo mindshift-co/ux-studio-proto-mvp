@@ -18,17 +18,17 @@
 		</f:title>
 		<f:header>
 			<f:DynamicPageHeader pinnable="true">
-				<HBox wrap="Wrap" class="sapUiSmallMarginBottom">
-					<VBox class="sapUiSmallMarginEnd">
+				<HBox wrap="Wrap" class="osFilterBar">
+					<VBox class="osFilterSearch">
 						<Label text="{i18n>msgFilterName}" />
 						<SearchField
 							id="v2MsgSearchField"
-							width="16rem"
+							width="100%"
 							search=".onFilter"
 							liveChange=".onFilter" />
 					</VBox>
-					<VBox class="sapUiSmallMarginEnd">
-						<Label text="{i18n>efColInUse}" />
+					<VBox>
+						<Label text="{i18n>msgFilterInUse}" />
 						<Select id="v2MsgStatusFilter" change=".onFilter" width="10rem">
 							<core:Item key="" text="{i18n>msgFilterAll}" />
 							<core:Item key="In Use" text="In Use" />

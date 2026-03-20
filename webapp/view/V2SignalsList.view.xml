@@ -18,24 +18,16 @@
 		</f:title>
 		<f:header>
 			<f:DynamicPageHeader pinnable="true">
-				<HBox wrap="Wrap" class="sapUiSmallMarginBottom">
-					<VBox class="sapUiSmallMarginEnd">
+				<HBox wrap="Wrap" class="osFilterBar">
+					<VBox class="osFilterSearch">
 						<Label text="{i18n>sigFilterName}" />
 						<SearchField
 							id="v2SigSearchField"
-							width="16rem"
+							width="100%"
 							search=".onFilter"
 							liveChange=".onFilter" />
 					</VBox>
-					<VBox class="sapUiSmallMarginEnd">
-						<Label text="{i18n>sigFilterLoB}" />
-						<Select id="v2SigLoBFilter" change=".onFilter" width="12rem">
-							<core:Item key="" text="{i18n>sigFilterAll}" />
-							<core:Item key="Sales Cloud" text="Sales Cloud" />
-							<core:Item key="Services Cloud" text="Services Cloud" />
-						</Select>
-					</VBox>
-					<VBox class="sapUiSmallMarginEnd">
+					<VBox>
 						<Label text="{i18n>sigFilterEligibility}" />
 						<Select id="v2SigEligibilityFilter" change=".onFilter" width="12rem">
 							<core:Item key="" text="{i18n>sigFilterAll}" />
@@ -44,7 +36,7 @@
 						</Select>
 					</VBox>
 					<VBox>
-						<Label text="{i18n>efColInUse}" />
+						<Label text="{i18n>sigFilterInUse}" />
 						<Select id="v2SigStatusFilter" change=".onFilter" width="10rem">
 							<core:Item key="" text="{i18n>sigFilterAll}" />
 							<core:Item key="In Use" text="In Use" />

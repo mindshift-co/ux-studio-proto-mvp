@@ -29,9 +29,33 @@
 	padding-left: 0 !important;
 }
 
-/* Dashboard page content padding */
+/* Dashboard page */
 .osDashboardPage {
-	padding: 0 1rem;
+	padding: 0 2.5rem;
+	background-color: #f5f6f7;
+}
+
+/* Dashboard greeting section */
+.osGreetingSection {
+	padding: 1rem 0 0.25rem 0;
+}
+.osGreetingTitle {
+	font-size: 1.75rem !important;
+	color: #1a1d21;
+}
+.osGreetingSubtext {
+	color: #6a6d70;
+	margin-top: 0.25rem;
+}
+
+/* Dashboard tiles fill grid cells */
+.osTileFullWidth {
+	width: 100% !important;
+}
+
+/* Dashboard section titles */
+.osDashboardPage .sapMTitle {
+	color: #32363a;
 }
 
 /* Email preview dialog scroll container */
@@ -53,6 +77,25 @@
 /* Enable container queries on FCL mid-column for narrow panel detection */
 .sapFFCLColumnContent {
 	container-type: inline-size;
+}
+
+/* DynamicPage filter bar: consistent gap between label/field groups when wrapping */
+.osFilterBar.sapMFlexBox {
+	gap: 1rem 1.5rem;
+}
+
+/* Search filter stretches to fill available space, but caps at 50% on wide views */
+.osFilterBar > .osFilterSearch {
+	flex: 1 1 auto;
+	max-width: 30%;
+}
+
+/* In narrow FCL panels, search takes full row and dropdowns wrap below */
+@container (max-width: 600px) {
+	.osFilterBar > .osFilterSearch {
+		max-width: 100%;
+		flex: 1 1 100%;
+	}
 }
 
 /* Ensure adequate inner padding for ObjectPage form content only in narrow FCL panels */

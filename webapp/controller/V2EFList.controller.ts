@@ -51,14 +51,19 @@ export default class V2EFList extends BaseController {
 			aFilters.push(new Filter("flowName", FilterOperator.Contains, sQuery));
 		}
 
-		const sLoB = (this.byId("v2EfLoBFilter") as Select).getSelectedKey();
-		if (sLoB) {
-			aFilters.push(new Filter("lineOfBusiness", FilterOperator.EQ, sLoB));
-		}
-
 		const sStatus = (this.byId("v2EfStatusFilter") as Select).getSelectedKey();
 		if (sStatus) {
 			aFilters.push(new Filter("status", FilterOperator.EQ, sStatus));
+		}
+
+		const sInUse = (this.byId("v2EfInUseFilter") as Select).getSelectedKey();
+		if (sInUse) {
+			aFilters.push(new Filter({
+				path: "inUse",
+				test: (bInUse: boolean) => {
+					return sInUse === "In Use" ? bInUse === true : bInUse !== true;
+				}
+			}));
 		}
 
 		const oTable = this.byId("v2EfTable") as Table;
