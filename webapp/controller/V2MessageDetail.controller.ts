@@ -3,10 +3,11 @@ import JSONModel from "sap/ui/model/json/JSONModel";
 import MessageBox from "sap/m/MessageBox";
 import MessageToast from "sap/m/MessageToast";
 import Dialog from "sap/m/Dialog";
-import HBox from "sap/m/HBox";
+import Tokenizer from "sap/m/Tokenizer";
 import Token from "sap/m/Token";
 import Fragment from "sap/ui/core/Fragment";
 import formatter from "../model/formatter";
+import StandardListItem from "sap/m/StandardListItem";
 
 interface Message {
 	messageId: string;
@@ -20,6 +21,15 @@ interface Message {
 	createdOn: string;
 	flowEligibility: string;
 	personalizationTokens: string[];
+}
+
+interface EngagementFlow {
+	flowId: string;
+	flowName: string;
+	messageId: string;
+	signalId: string;
+	lineOfBusiness: string;
+	status: string;
 }
 
 /**
@@ -44,23 +54,23 @@ export default class V2MessageDetail extends BaseController {
 		}
 
 		const oDetailModel = this.getView().getModel("detailModel") as JSONModel;
-		oDetailModel.setData({ ...oMessage });
+		const aFlows = oDataModel.getProperty("/engagementFlows") as EngagementFlow[];
+		const aRelatedFlows = aFlows.filter((f) => f.messageId === sMessageId);
+		oDetailModel.setData({ ...oMessage, relatedFlows: aRelatedFlows });
 		this.renderTokenTags(oMessage.personalizationTokens);
 	}
 
 	private renderTokenTags(aTokens: string[]): void {
-		const oContainer = this.byId("v2MsgDetailTokenContainer") as HBox;
-		if (!oContainer) return;
-		oContainer.removeAllItems();
+		const oTokenizer = this.byId("v2MsgDetailTokenizer") as Tokenizer;
+		if (!oTokenizer) return;
+		oTokenizer.removeAllTokens();
 
 		if (aTokens) {
 			aTokens.forEach((sToken) => {
-				const oToken = new Token({
+				oTokenizer.addToken(new Token({
 					text: sToken,
 					editable: false
-				});
-				oToken.addStyleClass("sapUiTinyMarginEnd");
-				oContainer.addItem(oToken);
+				}));
 			});
 		}
 	}
@@ -118,6 +128,26 @@ export default class V2MessageDetail extends BaseController {
 	public onCreateEF(): void {
 		const oDetailModel = this.getView().getModel("detailModel") as JSONModel;
 		const sMessageId = oDetailModel.getProperty("/messageId") as string;
+		const sEligibility = oDetailModel.getProperty("/flowEligibility") as string;
+		const sName = oDetailModel.getProperty("/messageName") as string;
+
+		if (sEligibility !== "Eligible") {
+			MessageBox.confirm(
+				`"${sName}" is not eligible for engagement flows. Would you like to mark it as eligible and continue?`,
+				{
+					title: "Mark As Eligible?",
+					onClose: (sAction: string) => {
+						if (sAction === MessageBox.Action.OK) {
+							this.setEligibility("Eligible");
+							MessageToast.show("Message marked as eligible.");
+							this.getRouter().navTo("v2EngagementFlowCreateFromMessage", { messageId: sMessageId });
+						}
+					}
+				}
+			);
+			return;
+		}
+
 		this.getRouter().navTo("v2EngagementFlowCreateFromMessage", { messageId: sMessageId });
 	}
 
@@ -155,6 +185,15 @@ export default class V2MessageDetail extends BaseController {
 		if (this.emailPreviewDialog) {
 			this.emailPreviewDialog.close();
 		}
+	}
+
+	public onFlowPress(oEvent: { getSource: () => StandardListItem }): void {
+		const oItem = oEvent.getSource();
+		const oContext = oItem.getBindingContext("detailModel");
+		if (!oContext) return;
+
+		const sFlowId = oContext.getProperty("flowId") as string;
+		this.getRouter().navTo("v2EngagementFlowDisplay", { flowId: sFlowId });
 	}
 
 	public onCloseColumn(): void {

@@ -70,38 +70,37 @@
 						<ToolbarSpacer />
 						<Button id="v2BtnSigMarkEligible" text="{i18n>sigMarkEligible}" icon="sap-icon://accept" enabled="false" press=".onMarkEligible" />
 						<Button id="v2BtnSigMarkNotEligible" text="{i18n>sigMarkNotEligible}" icon="sap-icon://decline" enabled="false" press=".onMarkNotEligible" />
-						<Button id="v2BtnSigCreateEF" text="{i18n>sigCreateEF}" icon="sap-icon://create" type="Emphasized" enabled="false" press=".onCreateEF" />
 					</OverflowToolbar>
 				</headerToolbar>
 				<columns>
 					<Column>
 						<Text text="{i18n>sigColName}" />
 					</Column>
-					<Column minScreenWidth="Small" demandPopin="true">
-						<Text text="{i18n>sigColEventName}" />
-					</Column>
 					<Column minScreenWidth="Medium" demandPopin="true">
 						<Text text="{i18n>sigColLoB}" />
 					</Column>
-					<Column width="5rem" hAlign="Center" minScreenWidth="Medium" demandPopin="true">
-						<Text text="{i18n>efColInUse}" />
+					<Column minScreenWidth="Small" demandPopin="true">
+						<Text text="{i18n>sigColEventName}" />
 					</Column>
-					<Column minScreenWidth="Medium" demandPopin="true">
+					<Column>
 						<Text text="{i18n>sigColEligibility}" />
 					</Column>
-					<Column minScreenWidth="Large" demandPopin="true">
-						<Text text="{i18n>sigColCreatedOn}" />
-					</Column>
-					<Column minScreenWidth="Large" demandPopin="true">
-						<Text text="{i18n>sigColCreatedBy}" />
+					<Column width="5rem" hAlign="Center" minScreenWidth="Medium" demandPopin="true">
+						<Text text="{i18n>efColInUse}" />
 					</Column>
 				</columns>
 				<items>
 					<ColumnListItem type="Navigation" press=".onRowPress">
 						<cells>
-							<Text text="{data>signalName}" />
-							<Text text="{data>eventName}" class="osEventName" />
+							<ObjectIdentifier title="{data>signalName}" />
 							<Text text="{data>lineOfBusiness}" />
+							<Text text="{data>eventName}" />
+							<ObjectStatus
+								text="{data>flowEligibility}"
+								state="{
+									path: 'data>flowEligibility',
+									formatter: 'formatter.formatEligibilityState'
+								}" />
 							<ObjectStatus
 								text="{
 									parts: ['data>signalId', 'data>/engagementFlows'],
@@ -110,18 +109,11 @@
 								state="{
 									parts: ['data>signalId', 'data>/engagementFlows'],
 									formatter: 'formatter.getSignalInUseState'
+								}"
+								tooltip="{
+									parts: ['data>signalId', 'data>/engagementFlows'],
+									formatter: 'formatter.getSignalInUseTooltip'
 								}" />
-							<ObjectStatus
-								text="{data>flowEligibility}"
-								state="{
-									path: 'data>flowEligibility',
-									formatter: 'formatter.formatEligibilityState'
-								}" />
-							<Text text="{
-								path: 'data>createdOn',
-								formatter: 'formatter.formatDate'
-							}" />
-							<Text text="{data>createdBy}" />
 						</cells>
 					</ColumnListItem>
 				</items>

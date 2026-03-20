@@ -82,13 +82,11 @@ export default class V2SignalsList extends BaseController {
 
 		(this.byId("v2BtnSigMarkEligible") as Button).setEnabled(bHasSelection);
 		(this.byId("v2BtnSigMarkNotEligible") as Button).setEnabled(bHasSelection);
-		(this.byId("v2BtnSigCreateEF") as Button).setEnabled(aItems.length === 1);
 	}
 
 	private resetButtons(): void {
 		(this.byId("v2BtnSigMarkEligible") as Button).setEnabled(false);
 		(this.byId("v2BtnSigMarkNotEligible") as Button).setEnabled(false);
-		(this.byId("v2BtnSigCreateEF") as Button).setEnabled(false);
 	}
 
 	public onMarkEligible(): void {

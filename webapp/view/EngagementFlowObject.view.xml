@@ -51,7 +51,6 @@
 													forceSelection="false"
 													change=".onLoBChange"
 													required="true">
-													<core:Item key="" text="{i18n>efLabelLoBPlaceholder}" />
 													<core:Item key="Sales Cloud" text="Sales Cloud" />
 													<core:Item key="Services Cloud" text="Services Cloud" />
 												</Select>

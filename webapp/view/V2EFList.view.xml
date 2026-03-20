@@ -71,29 +71,29 @@
 					<Column>
 						<Text text="{i18n>efColName}" />
 					</Column>
-					<Column minScreenWidth="Small" demandPopin="true">
+					<Column minScreenWidth="Large" demandPopin="true">
 						<Text text="{i18n>efColMessage}" />
 					</Column>
-					<Column minScreenWidth="Small" demandPopin="true">
-						<Text text="{i18n>efColSignal}" />
-					</Column>
-					<Column minScreenWidth="Medium" demandPopin="true">
+					<Column width="8rem" minScreenWidth="Large" demandPopin="true">
 						<Text text="{i18n>efColLoB}" />
 					</Column>
-					<Column width="6rem">
+					<Column minScreenWidth="Large" demandPopin="true">
+						<Text text="{i18n>efColSignal}" />
+					</Column>
+					<Column width="5rem">
 						<Text text="{i18n>efColStatus}" />
 					</Column>
-					<Column width="5rem" hAlign="Center" minScreenWidth="Medium" demandPopin="true">
+					<Column width="4rem" hAlign="Center" minScreenWidth="Large" demandPopin="true">
 						<Text text="{i18n>efColInUse}" />
 					</Column>
 				</columns>
 				<items>
 					<ColumnListItem type="Navigation" press=".onRowPress">
 						<cells>
-							<Text text="{data>flowName}" />
+							<ObjectIdentifier title="{data>flowName}" />
 							<Text text="{data>messageName}" />
-							<Text text="{data>signalName}" />
 							<Text text="{data>lineOfBusiness}" />
+							<Text text="{data>signalName}" />
 							<ObjectStatus
 								text="{data>status}"
 								state="{

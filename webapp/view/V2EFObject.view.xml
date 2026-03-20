@@ -89,31 +89,6 @@
 													placeholder="{i18n>efLabelFlowNamePlaceholder}"
 													required="true" />
 											</form:FormElement>
-											<form:FormElement label="{i18n>efLabelLoB}" visible="{= ${editModel>/mode} === 'display'}">
-												<Text text="{editModel>/lineOfBusiness}" />
-											</form:FormElement>
-											<form:FormElement label="{i18n>efLabelLoB}" visible="{= ${editModel>/mode} !== 'display'}">
-												<Select
-													id="v2LobSelect"
-													selectedKey="{editModel>/lineOfBusiness}"
-													forceSelection="false"
-													change=".onLoBChange"
-													required="true">
-													<core:Item key="" text="{i18n>efLabelLoBPlaceholder}" />
-													<core:Item key="Sales Cloud" text="Sales Cloud" />
-													<core:Item key="Services Cloud" text="Services Cloud" />
-												</Select>
-											</form:FormElement>
-											<form:FormElement label="{i18n>efLabelCreatedOn}" visible="{= ${editModel>/mode} === 'display'}">
-												<Text text="{
-													path: 'editModel>/createdOn',
-													formatter: 'formatter.formatDate'
-												}" />
-											</form:FormElement>
-										</form:formElements>
-									</form:FormContainer>
-									<form:FormContainer>
-										<form:formElements>
 											<form:FormElement label="{i18n>efLabelMessage}" visible="{= ${editModel>/mode} === 'display'}">
 												<Text text="{editModel>/selectedMessage/messageName}" />
 											</form:FormElement>
@@ -130,6 +105,20 @@
 														templateShareable: false
 													}">
 													<core:Item key="{data>messageId}" text="{data>messageName}" />
+												</Select>
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelLoB}" visible="{= ${editModel>/mode} === 'display'}">
+												<Text text="{editModel>/lineOfBusiness}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelLoB}" visible="{= ${editModel>/mode} !== 'display'}">
+												<Select
+													id="v2LobSelect"
+													selectedKey="{editModel>/lineOfBusiness}"
+													forceSelection="false"
+													change=".onLoBChange"
+													required="true">
+													<core:Item key="Sales Cloud" text="Sales Cloud" />
+													<core:Item key="Services Cloud" text="Services Cloud" />
 												</Select>
 											</form:FormElement>
 											<form:FormElement label="{i18n>efLabelSignal}" visible="{= ${editModel>/mode} === 'display'}">
@@ -154,6 +143,18 @@
 											<form:FormElement label="{i18n>efLabelCreatedBy}" visible="{= ${editModel>/mode} === 'display'}">
 												<Text text="{editModel>/createdBy}" />
 											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelCreatedOn}" visible="{= ${editModel>/mode} === 'display'}">
+												<Text text="{
+													path: 'editModel>/createdOn',
+													formatter: 'formatter.formatDateTime'
+												}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelModifiedOn}" visible="{= ${editModel>/mode} === 'display'}">
+												<Text text="{
+													path: 'editModel>/createdOn',
+													formatter: 'formatter.formatDateTime'
+												}" />
+											</form:FormElement>
 										</form:formElements>
 									</form:FormContainer>
 								</form:formContainers>
@@ -167,7 +168,14 @@
 				title="{i18n>efSectionMessage}"
 				titleUppercase="false">
 				<uxap:subSections>
-					<uxap:ObjectPageSubSection>
+					<uxap:ObjectPageSubSection title="{i18n>efSectionMessage}" titleUppercase="false">
+						<uxap:actions>
+							<Button
+								text="{i18n>efPreviewEmail}"
+								press=".onPreviewEmail"
+								type="Transparent"
+								visible="{= ${editModel>/messageId} !== '' }" />
+						</uxap:actions>
 						<uxap:blocks>
 							<IllustratedMessage
 								illustrationType="sapIllus-NewMail"
@@ -179,14 +187,17 @@
 								<form:layout>
 									<form:ColumnLayout
 										columnsM="2"
-										columnsL="3"
-										columnsXL="4" />
+										columnsL="2"
+										columnsXL="2" />
 								</form:layout>
 								<form:formContainers>
 									<form:FormContainer>
 										<form:formElements>
-											<form:FormElement label="{i18n>efLabelLanguage}">
-												<Text text="{editModel>/selectedMessage/language}" />
+											<form:FormElement label="{i18n>msgColName}">
+												<Text text="{editModel>/selectedMessage/messageName}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelMessageType}">
+												<Text text="Email" />
 											</form:FormElement>
 											<form:FormElement label="{i18n>efLabelSubjectLine}">
 												<Text text="{editModel>/selectedMessage/subjectLine}" />
@@ -200,30 +211,29 @@
 											<form:FormElement label="{i18n>efLabelPreheader}">
 												<Text text="{editModel>/selectedMessage/preheader}" />
 											</form:FormElement>
+											<form:FormElement label="{i18n>msgColLanguage}">
+												<Text text="{
+													path: 'editModel>/selectedMessage/language',
+													formatter: 'formatter.formatLanguage'
+												}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelTokens}"
+												visible="{= !!${editModel>/selectedMessage/personalizationTokens} &amp;&amp; ${editModel>/selectedMessage/personalizationTokens}.length > 0 }">
+												<Tokenizer id="v2TokenContainer" editable="false" />
+											</form:FormElement>
 											<form:FormElement label="{i18n>efLabelCreatedBy}">
 												<Text text="{editModel>/selectedMessage/createdBy}" />
 											</form:FormElement>
-											<form:FormElement label="{i18n>efLabelCreatedOn}">
+											<form:FormElement label="{i18n>efLabelModifiedOn}">
 												<Text text="{
 													path: 'editModel>/selectedMessage/createdOn',
-													formatter: 'formatter.formatDate'
+													formatter: 'formatter.formatDateTime'
 												}" />
 											</form:FormElement>
 										</form:formElements>
 									</form:FormContainer>
 								</form:formContainers>
 							</form:Form>
-							<VBox
-								visible="{= !!${editModel>/selectedMessage/personalizationTokens} &amp;&amp; ${editModel>/selectedMessage/personalizationTokens}.length > 0 }">
-								<Label text="{i18n>efLabelTokens}" class="sapUiTinyMarginBottom" />
-								<HBox wrap="Wrap" id="v2TokenContainer" />
-							</VBox>
-							<Button
-								text="{i18n>efPreviewEmail}"
-								icon="sap-icon://email"
-								press=".onPreviewEmail"
-								visible="{= ${editModel>/messageId} !== '' }"
-								class="sapUiSmallMarginTop" />
 						</uxap:blocks>
 					</uxap:ObjectPageSubSection>
 				</uxap:subSections>
@@ -245,8 +255,8 @@
 								<form:layout>
 									<form:ColumnLayout
 										columnsM="2"
-										columnsL="3"
-										columnsXL="4" />
+										columnsL="2"
+										columnsXL="2" />
 								</form:layout>
 								<form:formContainers>
 									<form:FormContainer>
@@ -254,17 +264,26 @@
 											<form:FormElement label="{i18n>efLabelSignalName}">
 												<Text text="{editModel>/selectedSignal/signalName}" />
 											</form:FormElement>
-											<form:FormElement label="{i18n>efLabelSignalType}">
-												<Text text="{editModel>/selectedSignal/signalType}" />
-											</form:FormElement>
-											<form:FormElement label="{i18n>efLabelSignalEventName}">
-												<Text text="{editModel>/selectedSignal/eventName}" class="osEventName" />
-											</form:FormElement>
 											<form:FormElement label="{i18n>efLabelSignalLoB}">
 												<Text text="{editModel>/selectedSignal/lineOfBusiness}" />
 											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelSignalEventName}">
+												<Text text="{editModel>/selectedSignal/eventName}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelSignalType}">
+												<Text text="{editModel>/selectedSignal/signalType}" />
+											</form:FormElement>
 											<form:FormElement label="{i18n>efLabelSignalDescription}">
 												<Text text="{editModel>/selectedSignal/description}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelCreatedBy}">
+												<Text text="{editModel>/selectedSignal/createdBy}" />
+											</form:FormElement>
+											<form:FormElement label="{i18n>efLabelModifiedOn}">
+												<Text text="{
+													path: 'editModel>/selectedSignal/createdOn',
+													formatter: 'formatter.formatDateTime'
+												}" />
 											</form:FormElement>
 										</form:formElements>
 									</form:FormContainer>

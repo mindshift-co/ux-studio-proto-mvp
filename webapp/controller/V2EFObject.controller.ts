@@ -3,7 +3,7 @@ import JSONModel from "sap/ui/model/json/JSONModel";
 import MessageBox from "sap/m/MessageBox";
 import MessageToast from "sap/m/MessageToast";
 import Dialog from "sap/m/Dialog";
-import HBox from "sap/m/HBox";
+import Tokenizer from "sap/m/Tokenizer";
 import Token from "sap/m/Token";
 import Fragment from "sap/ui/core/Fragment";
 import Select from "sap/m/Select";
@@ -311,26 +311,24 @@ export default class V2EFObject extends BaseController {
 	}
 
 	private renderTokenTags(aTokens: string[]): void {
-		const oContainer = this.byId("v2TokenContainer") as HBox;
-		if (!oContainer) return;
-		oContainer.removeAllItems();
+		const oTokenizer = this.byId("v2TokenContainer") as Tokenizer;
+		if (!oTokenizer) return;
+		oTokenizer.removeAllTokens();
 
 		if (aTokens) {
 			aTokens.forEach((sToken) => {
-				const oToken = new Token({
+				oTokenizer.addToken(new Token({
 					text: sToken,
 					editable: false
-				});
-				oToken.addStyleClass("sapUiTinyMarginEnd");
-				oContainer.addItem(oToken);
+				}));
 			});
 		}
 	}
 
 	private clearTokenTags(): void {
-		const oContainer = this.byId("v2TokenContainer") as HBox;
-		if (oContainer) {
-			oContainer.removeAllItems();
+		const oTokenizer = this.byId("v2TokenContainer") as Tokenizer;
+		if (oTokenizer) {
+			oTokenizer.removeAllTokens();
 		}
 	}
 
@@ -413,6 +411,7 @@ export default class V2EFObject extends BaseController {
 			aFlows.push(oNewFlow);
 			oDataModel.setProperty("/engagementFlows", aFlows);
 			MessageToast.show(`Engagement Flow "${sFlowName}" created.`);
+			this.getRouter().navTo("v2EngagementFlowDisplay", { flowId: sNewId });
 		} else {
 			const sFlowId = oEditModel.getProperty("/flowId") as string;
 			const iIndex = aFlows.findIndex((f) => f.flowId === sFlowId);
@@ -426,9 +425,8 @@ export default class V2EFObject extends BaseController {
 				oDataModel.setProperty("/engagementFlows", aFlows);
 				MessageToast.show(`Engagement Flow "${sFlowName}" updated.`);
 			}
+			this.getRouter().navTo("v2EngagementFlowDisplay", { flowId: sFlowId });
 		}
-
-		this.getRouter().navTo("v2EngagementFlows");
 	}
 
 	public onActivate(): void {

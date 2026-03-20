@@ -9,8 +9,6 @@ import Select from "sap/m/Select";
 import MessageBox from "sap/m/MessageBox";
 import MessageToast from "sap/m/MessageToast";
 import Button from "sap/m/Button";
-import Dialog from "sap/m/Dialog";
-import Fragment from "sap/ui/core/Fragment";
 import formatter from "../model/formatter";
 
 interface EngagementFlow {
@@ -24,7 +22,6 @@ interface EngagementFlow {
  * @namespace com.sap.orchestrationstudio.controller
  */
 export default class V2MessagesList extends BaseController {
-	private emailPreviewDialog: Dialog;
 
 	public onRouteMatched(): void {
 		const oTable = this.byId("v2MessagesTable") as Table;
@@ -80,17 +77,13 @@ export default class V2MessagesList extends BaseController {
 		const aItems = oTable.getSelectedItems();
 		const bHasSelection = aItems.length > 0;
 
-		(this.byId("v2BtnPreviewEmail") as Button).setEnabled(aItems.length === 1);
 		(this.byId("v2BtnMarkEligible") as Button).setEnabled(bHasSelection);
 		(this.byId("v2BtnMarkNotEligible") as Button).setEnabled(bHasSelection);
-		(this.byId("v2BtnCreateEF") as Button).setEnabled(aItems.length === 1);
 	}
 
 	private resetButtons(): void {
-		(this.byId("v2BtnPreviewEmail") as Button).setEnabled(false);
 		(this.byId("v2BtnMarkEligible") as Button).setEnabled(false);
 		(this.byId("v2BtnMarkNotEligible") as Button).setEnabled(false);
-		(this.byId("v2BtnCreateEF") as Button).setEnabled(false);
 	}
 
 	public onMarkEligible(): void {
@@ -151,58 +144,5 @@ export default class V2MessagesList extends BaseController {
 				}
 			}
 		);
-	}
-
-	public async onPreviewEmail(): Promise<void> {
-		const oTable = this.byId("v2MessagesTable") as Table;
-		const aItems = oTable.getSelectedItems();
-		if (aItems.length !== 1) return;
-
-		const oContext = aItems[0].getBindingContext("data");
-		if (!oContext) return;
-
-		const sMessageId = oContext.getProperty("messageId") as string;
-
-		const oDataModel = this.getView().getModel("data") as JSONModel;
-		const oTemplates = oDataModel.getProperty("/emailTemplates") as Record<string, string>;
-		const sHtml = oTemplates?.[sMessageId];
-
-		if (!sHtml) {
-			MessageToast.show("No email template available for this message.");
-			return;
-		}
-
-		const sProcessedHtml = formatter.processEmailTokens(sHtml);
-
-		if (!this.emailPreviewDialog) {
-			this.emailPreviewDialog = await Fragment.load({
-				id: this.getView().getId(),
-				name: "com.sap.orchestrationstudio.fragment.EmailPreviewDialog",
-				controller: this
-			}) as Dialog;
-			this.getView().addDependent(this.emailPreviewDialog);
-		}
-
-		const oPreviewModel = new JSONModel({ emailContent: sProcessedHtml });
-		this.emailPreviewDialog.setModel(oPreviewModel, "preview");
-		this.emailPreviewDialog.open();
-	}
-
-	public onClosePreview(): void {
-		if (this.emailPreviewDialog) {
-			this.emailPreviewDialog.close();
-		}
-	}
-
-	public onCreateEF(): void {
-		const oTable = this.byId("v2MessagesTable") as Table;
-		const aItems = oTable.getSelectedItems();
-		if (aItems.length !== 1) return;
-
-		const oContext = aItems[0].getBindingContext("data");
-		if (!oContext) return;
-
-		const sMessageId = oContext.getProperty("messageId") as string;
-		this.getRouter().navTo("v2EngagementFlowCreateFromMessage", { messageId: sMessageId });
 	}
 }

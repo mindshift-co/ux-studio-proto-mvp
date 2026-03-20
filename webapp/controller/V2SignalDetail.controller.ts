@@ -2,6 +2,7 @@ import BaseController from "./BaseController";
 import JSONModel from "sap/ui/model/json/JSONModel";
 import MessageBox from "sap/m/MessageBox";
 import MessageToast from "sap/m/MessageToast";
+import StandardListItem from "sap/m/StandardListItem";
 
 interface Signal {
 	signalId: string;
@@ -13,6 +14,15 @@ interface Signal {
 	flowEligibility: string;
 	createdBy: string;
 	createdOn: string;
+}
+
+interface EngagementFlow {
+	flowId: string;
+	flowName: string;
+	messageId: string;
+	signalId: string;
+	lineOfBusiness: string;
+	status: string;
 }
 
 /**
@@ -35,7 +45,9 @@ export default class V2SignalDetail extends BaseController {
 		}
 
 		const oDetailModel = this.getView().getModel("detailModel") as JSONModel;
-		oDetailModel.setData({ ...oSignal });
+		const aFlows = oDataModel.getProperty("/engagementFlows") as EngagementFlow[];
+		const aRelatedFlows = aFlows.filter((f) => f.signalId === sSignalId);
+		oDetailModel.setData({ ...oSignal, relatedFlows: aRelatedFlows });
 	}
 
 	public onMarkEligible(): void {
@@ -91,7 +103,36 @@ export default class V2SignalDetail extends BaseController {
 	public onCreateEF(): void {
 		const oDetailModel = this.getView().getModel("detailModel") as JSONModel;
 		const sSignalId = oDetailModel.getProperty("/signalId") as string;
+		const sEligibility = oDetailModel.getProperty("/flowEligibility") as string;
+		const sName = oDetailModel.getProperty("/signalName") as string;
+
+		if (sEligibility !== "Eligible") {
+			MessageBox.confirm(
+				`"${sName}" is not eligible for engagement flows. Would you like to mark it as eligible and continue?`,
+				{
+					title: "Mark As Eligible?",
+					onClose: (sAction: string) => {
+						if (sAction === MessageBox.Action.OK) {
+							this.setEligibility("Eligible");
+							MessageToast.show("Trigger marked as eligible.");
+							this.getRouter().navTo("v2EngagementFlowCreateFromSignal", { signalId: sSignalId });
+						}
+					}
+				}
+			);
+			return;
+		}
+
 		this.getRouter().navTo("v2EngagementFlowCreateFromSignal", { signalId: sSignalId });
+	}
+
+	public onFlowPress(oEvent: { getSource: () => StandardListItem }): void {
+		const oItem = oEvent.getSource();
+		const oContext = oItem.getBindingContext("detailModel");
+		if (!oContext) return;
+
+		const sFlowId = oContext.getProperty("flowId") as string;
+		this.getRouter().navTo("v2EngagementFlowDisplay", { flowId: sFlowId });
 	}
 
 	public onCloseColumn(): void {

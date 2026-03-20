@@ -54,6 +54,17 @@ export default {
 		return aFlows.some((f) => f.messageId === sMessageId) ? "Success" : "None";
 	},
 
+	getMessageInUseTooltip(sMessageId: string, aFlows: EngagementFlow[]): string {
+		if (!aFlows || !sMessageId) {
+			return "";
+		}
+		const iCount = aFlows.filter((f) => f.messageId === sMessageId).length;
+		if (iCount === 0) {
+			return "";
+		}
+		return iCount === 1 ? "Used in 1 Engagement Flow" : `Used in ${iCount} Engagement Flows`;
+	},
+
 	getSignalInUseText(sSignalId: string, aFlows: EngagementFlow[]): string {
 		if (!aFlows || !sSignalId) {
 			return "No";
@@ -66,6 +77,17 @@ export default {
 			return "None";
 		}
 		return aFlows.some((f) => f.signalId === sSignalId) ? "Success" : "None";
+	},
+
+	getSignalInUseTooltip(sSignalId: string, aFlows: EngagementFlow[]): string {
+		if (!aFlows || !sSignalId) {
+			return "";
+		}
+		const iCount = aFlows.filter((f) => f.signalId === sSignalId).length;
+		if (iCount === 0) {
+			return "";
+		}
+		return iCount === 1 ? "Used in 1 Engagement Flow" : `Used in ${iCount} Engagement Flows`;
 	},
 
 	formatFlowStatusState(sStatus: string): string {
@@ -98,6 +120,16 @@ export default {
 		return bInUse ? "Success" : "None";
 	},
 
+	formatLanguage(sCode: string): string {
+		const mLanguages: Record<string, string> = {
+			"EN": "English",
+			"DE": "German",
+			"FR": "French",
+			"ES": "Spanish"
+		};
+		return mLanguages[sCode] || sCode;
+	},
+
 	formatDate(sDate: string): string {
 		if (!sDate) {
 			return "";
@@ -107,6 +139,20 @@ export default {
 			year: "numeric",
 			month: "short",
 			day: "numeric"
+		});
+	},
+
+	formatDateTime(sDate: string): string {
+		if (!sDate) {
+			return "";
+		}
+		const oDate = new Date(sDate);
+		return oDate.toLocaleDateString("en-US", {
+			year: "numeric",
+			month: "short",
+			day: "numeric",
+			hour: "2-digit",
+			minute: "2-digit"
 		});
 	},
 

@@ -17,6 +17,18 @@
 	border-right: 1px solid #d9d9d9;
 }
 
+/* Align ShellBar menu button with collapsed side navigation icons */
+.sapFShellBar {
+	padding-left: 14px;
+}
+
+/* Align Tokenizer inside form to match Text field vertical position */
+.sapUiForm .sapMTokenizer.sapMTokenizerHeightMargin {
+	margin-top: -2px !important;
+	margin-bottom: 0 !important;
+	padding-left: 0 !important;
+}
+
 /* Dashboard page content padding */
 .osDashboardPage {
 	padding: 0 1rem;
